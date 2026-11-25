@@ -34,10 +34,11 @@
   --gold: #ffb340;
   --lime: #00e08a;
   --coral: #ff3d5e;
+  --purple: #a78bfa;
   --ink: #eef4ff;
   --mute: #8298ba;
   --faint: #4e6485;
-  --line: rgba(0, 102, 255, 0.15);
+  --line: rgba(0, 102, 255, 0.16);
   --line-hot: rgba(0, 180, 255, 0.45);
   --line-soft: rgba(255, 255, 255, 0.06);
   --r-sm: 14px;
@@ -97,6 +98,31 @@ body::after {
   padding: 0 18px;
 }
 
+/* ── BRAND THUMBNAIL / LOGO FALLBACK ── */
+.nova-thumb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 25%, #0e2a5c, #040915 78%);
+}
+.nova-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.nova-thumb .nova-svg-fallback {
+  width: 64%;
+  height: 64%;
+  display: none;
+}
+.nova-thumb.use-fallback img { display: none; }
+.nova-thumb.use-fallback .nova-svg-fallback { display: block; }
+
 /* ── CONNECT / LOADING ── */
 .connect-box {
   text-align: center;
@@ -114,15 +140,12 @@ body::after {
   border-radius: 50%;
   padding: 4.5px;
   background: linear-gradient(135deg, var(--pri), var(--acc));
-  box-shadow: 0 0 40px rgba(0, 102, 255, 0.5);
+  box-shadow: 0 0 44px rgba(0, 102, 255, 0.55);
   animation: logoFloat 3.2s ease-in-out infinite;
 }
-.connect-logo img {
+.connect-logo .nova-thumb {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  background: var(--deep);
 }
 @keyframes logoFloat {
   0%, 100% { transform: translateY(0); }
@@ -266,14 +289,14 @@ body::after {
   margin: 16px 0 22px;
   padding: 26px 22px 24px;
   background:
-    linear-gradient(165deg, rgba(0, 102, 255, 0.14) 0%, rgba(0, 229, 255, 0.04) 48%, transparent 100%),
+    linear-gradient(165deg, rgba(0, 102, 255, 0.16) 0%, rgba(0, 229, 255, 0.05) 48%, transparent 100%),
     var(--deep);
   border: 1px solid var(--line-hot);
   border-radius: var(--r-xl);
   text-align: center;
   position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow-card), 0 0 0 1px rgba(0, 102, 255, 0.07) inset, 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  box-shadow: var(--shadow-card), 0 0 0 1px rgba(0, 102, 255, 0.08) inset, 0 1px 0 rgba(255, 255, 255, 0.05) inset;
 }
 .orb::before {
   content: '';
@@ -282,7 +305,7 @@ body::after {
   left: -42%;
   width: 184%;
   height: 224%;
-  background: conic-gradient(from 210deg, transparent, rgba(0, 102, 255, 0.12), transparent 28%);
+  background: conic-gradient(from 210deg, transparent, rgba(0, 102, 255, 0.14), transparent 28%);
   animation: orbSpin 11s linear infinite;
   z-index: 0;
 }
@@ -300,11 +323,11 @@ body::after {
   align-items: center;
   gap: 8px;
 }
-.orb-brand-left img {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 229, 255, 0.4);
+.orb-brand-left .nova-thumb {
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
 }
 .orb-brand-left span {
   font-size: 12px;
@@ -378,14 +401,14 @@ body::after {
 .earn-wrap { margin-bottom: 22px; }
 .earn-cta {
   width: 100%;
-  padding: 20px;
+  padding: 18px 20px;
   border: none;
   border-radius: var(--r-lg);
   background: linear-gradient(135deg, var(--pri) 0%, var(--pri-hot) 100%);
   color: #fff;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 800;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -396,6 +419,11 @@ body::after {
   position: relative;
   overflow: hidden;
 }
+.earn-cta.adsbitvex {
+  margin-top: 10px;
+  background: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);
+  box-shadow: 0 12px 32px rgba(109, 40, 217, 0.4), 0 2px 0 rgba(255, 255, 255, 0.16) inset;
+}
 .earn-cta::after {
   content: '';
   position: absolute;
@@ -403,7 +431,7 @@ body::after {
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
   animation: ctaShine 4s infinite;
 }
 @keyframes ctaShine {
@@ -422,20 +450,25 @@ body::after {
 }
 .earn-cta:disabled::after { display: none; }
 .earn-cta .play {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
+  flex-shrink: 0;
+}
+.earn-cta .play svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
 }
 .earn-cta .remain {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   background: rgba(255, 255, 255, 0.18);
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: var(--r-pill);
 }
 
@@ -452,7 +485,7 @@ body::after {
 .meter-head b { color: var(--acc); font-weight: 800; }
 .meter-track {
   height: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: var(--r-pill);
   overflow: hidden;
 }
@@ -502,7 +535,7 @@ body::after {
   margin-top: 2px;
 }
 
-/* ── NAVIGATION LIST (HOME) ── */
+/* ── NAVIGATION LIST & GLYPHS ── */
 .nav-list {
   display: flex;
   flex-direction: column;
@@ -525,7 +558,7 @@ body::after {
   transform: translateX(3px);
   border-color: var(--line-hot);
 }
-.nav-glyph {
+.nav-glyph, .ic-glyph {
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -533,38 +566,49 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 102, 255, 0.08);
-  border: 1px solid rgba(0, 102, 255, 0.18);
+  background: rgba(0, 102, 255, 0.1);
+  border: 1px solid rgba(0, 102, 255, 0.22);
+  color: var(--pri-lite);
 }
-.nav-glyph svg {
-  width: 21px;
-  height: 21px;
-  stroke: var(--pri-lite);
+.ic-glyph {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.nav-glyph svg, .ic-glyph svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.nav-glyph.cyan {
-  background: rgba(0, 229, 255, 0.08);
-  border-color: rgba(0, 229, 255, 0.2);
+.nav-glyph.cyan, .ic-glyph.cyan {
+  background: rgba(0, 229, 255, 0.09);
+  border-color: rgba(0, 229, 255, 0.24);
+  color: var(--acc);
 }
-.nav-glyph.cyan svg { stroke: var(--acc); }
-.nav-glyph.gold {
-  background: rgba(255, 179, 64, 0.08);
-  border-color: rgba(255, 179, 64, 0.2);
+.nav-glyph.gold, .ic-glyph.gold {
+  background: rgba(255, 179, 64, 0.09);
+  border-color: rgba(255, 179, 64, 0.24);
+  color: var(--gold);
 }
-.nav-glyph.gold svg { stroke: var(--gold); }
-.nav-glyph.lime {
-  background: rgba(0, 224, 138, 0.08);
-  border-color: rgba(0, 224, 138, 0.2);
+.nav-glyph.lime, .ic-glyph.lime {
+  background: rgba(0, 224, 138, 0.09);
+  border-color: rgba(0, 224, 138, 0.24);
+  color: var(--lime);
 }
-.nav-glyph.lime svg { stroke: var(--lime); }
-.nav-glyph.purple {
-  background: rgba(123, 97, 255, 0.08);
-  border-color: rgba(123, 97, 255, 0.2);
+.nav-glyph.purple, .ic-glyph.purple {
+  background: rgba(167, 139, 250, 0.1);
+  border-color: rgba(167, 139, 250, 0.24);
+  color: var(--purple);
 }
-.nav-glyph.purple svg { stroke: #a78bfa; }
+.nav-glyph.coral, .ic-glyph.coral {
+  background: rgba(255, 61, 94, 0.1);
+  border-color: rgba(255, 61, 94, 0.26);
+  color: var(--coral);
+}
 .nav-body {
   flex: 1;
   min-width: 0;
@@ -574,6 +618,9 @@ body::after {
   font-weight: 800;
   color: var(--ink);
   margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .nav-body .ns {
   font-size: 11.5px;
@@ -596,6 +643,15 @@ body::after {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.pending-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 61, 94, 0.2);
+  color: var(--coral);
+  border: 1px solid rgba(255, 61, 94, 0.4);
+}
 
 /* ── SUBPAGES ── */
 .page { display: none; }
@@ -616,12 +672,48 @@ body::after {
   color: var(--ink);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+.sec-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  color: var(--acc);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sec-ico.gold {
+  background: rgba(255, 179, 64, 0.1);
+  border-color: rgba(255, 179, 64, 0.25);
+  color: var(--gold);
+}
+.sec-ico.purple {
+  background: rgba(167, 139, 250, 0.1);
+  border-color: rgba(167, 139, 250, 0.25);
+  color: var(--purple);
+}
+.sec-ico.lime {
+  background: rgba(0, 224, 138, 0.1);
+  border-color: rgba(0, 224, 138, 0.25);
+  color: var(--lime);
+}
+.sec-ico svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .sec-sub {
   font-size: 12.5px;
   color: var(--mute);
-  margin-top: 4px;
+  margin-top: 5px;
   line-height: 1.5;
   font-weight: 500;
 }
@@ -673,18 +765,6 @@ body::after {
   padding: 14px;
   margin-bottom: 10px;
 }
-.stat-row .ic {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgba(0, 102, 255, 0.08);
-  border: 1px solid rgba(0, 102, 255, 0.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  flex-shrink: 0;
-}
 .stat-row .info { flex: 1; min-width: 0; }
 .stat-row .info .lbl {
   font-size: 9.5px;
@@ -707,26 +787,40 @@ body::after {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px 16px;
+  padding: 14px 16px;
   background: var(--deep);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   margin-bottom: 10px;
   gap: 12px;
 }
+.task-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
 .task-row .tt {
   font-size: 14px;
   font-weight: 800;
   color: var(--ink);
   margin-bottom: 3px;
+  word-break: break-word;
 }
 .task-row .tr {
   font-size: 12px;
   color: var(--acc);
   font-weight: 800;
 }
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
 .task-btn {
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 12px;
   border: none;
   background: linear-gradient(135deg, var(--pri), var(--pri-hot));
@@ -745,6 +839,25 @@ body::after {
   cursor: not-allowed;
   box-shadow: none;
   border: 1px solid rgba(0, 229, 255, 0.25);
+}
+.task-del-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 61, 94, 0.3);
+  background: rgba(255, 61, 94, 0.12);
+  color: var(--coral);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.task-del-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
 }
 
 /* ── MINING VISUAL ── */
@@ -838,7 +951,7 @@ body::after {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 15px;
+  padding: 12px 14px;
   background: var(--deep);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -848,15 +961,30 @@ body::after {
 .rank-row.silver { border-color: rgba(203, 213, 225, 0.5); background: linear-gradient(135deg, rgba(203, 213, 225, 0.08), transparent); }
 .rank-row.bronze { border-color: rgba(217, 119, 6, 0.5); background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), transparent); }
 .rank-pos {
-  width: 28px;
+  width: 30px;
   text-align: center;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 900;
   color: var(--mute);
+  flex-shrink: 0;
 }
 .rank-row.gold .rank-pos { color: var(--gold); }
 .rank-row.silver .rank-pos { color: #cbd5e1; }
 .rank-row.bronze .rank-pos { color: #d97706; }
+.rank-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 102, 255, 0.15);
+  border: 1px solid var(--line-hot);
+  color: var(--acc);
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 .rank-body { flex: 1; min-width: 0; }
 .rank-body .rn {
   font-size: 13px;
@@ -891,7 +1019,7 @@ body::after {
 .inp::placeholder { color: var(--faint); }
 .btn-sub {
   width: 100%;
-  padding: 15px;
+  padding: 14px 16px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line-hot);
   background: rgba(0, 102, 255, 0.12);
@@ -901,13 +1029,29 @@ body::after {
   cursor: pointer;
   letter-spacing: 0.3px;
   transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-sub.active-tab {
+  background: linear-gradient(135deg, var(--pri), var(--pri-hot));
+  color: #fff;
+  border-color: transparent;
 }
 .btn-sub:active {
   background: rgba(0, 102, 255, 0.22);
   transform: scale(0.98);
 }
 
-/* ── WITHDRAW ITEMS ── */
+/* ── WITHDRAW ITEMS & PROGRESS ── */
+.wd-progress-card {
+  background: var(--deep);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
 .wd-item {
   padding: 15px;
   background: var(--deep);
@@ -931,6 +1075,35 @@ body::after {
   color: var(--mute);
   margin-bottom: 4px;
   word-break: break-all;
+}
+.wd-wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 6px 0;
+}
+.wd-wallet-txt {
+  font-size: 11px;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+  flex: 1;
+}
+.mini-copy-btn {
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line-hot);
+  background: rgba(0, 102, 255, 0.14);
+  color: var(--acc);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
 }
 .wd-badge {
   padding: 4px 11px;
@@ -958,6 +1131,10 @@ body::after {
   font-weight: 800;
   cursor: pointer;
 }
+.wd-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .btn-approve {
   background: linear-gradient(135deg, var(--lime), #059669);
   color: #032014;
@@ -965,6 +1142,27 @@ body::after {
 .btn-reject {
   background: linear-gradient(135deg, var(--coral), #b91c1c);
   color: #fff;
+}
+.wd-filter-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.wd-filter-btn {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--deep);
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wd-filter-btn.active {
+  background: rgba(0, 102, 255, 0.2);
+  border-color: var(--line-hot);
+  color: var(--acc);
 }
 
 /* ── STRICT OWNER ONLY SECURITY: ADMIN CONTROLS ── */
@@ -974,7 +1172,6 @@ body::after {
 #adminTaskBox { display: none !important; }
 #page-admin { display: none !important; }
 
-/* ONLY UNHIDDEN WHEN USER IS VERIFIED AS OWNER */
 body.is-owner-admin #adminMenuRow { display: flex !important; }
 body.is-owner-admin #adminNav { display: flex !important; }
 body.is-owner-admin #adminTaskBox { display: block !important; }
@@ -995,8 +1192,8 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 }
 .admin-tabs-nav button {
   flex: 1;
-  min-width: 80px;
-  padding: 11px 14px;
+  min-width: 82px;
+  padding: 11px 12px;
   font-size: 12px;
   border-radius: 12px;
   white-space: nowrap;
@@ -1048,7 +1245,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-top: 1px solid var(--line);
-  padding: 7px 10px max(10px, env(safe-area-inset-bottom));
+  padding: 7px 6px max(10px, env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -1060,15 +1257,16 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 6px 8px;
+  padding: 6px 4px;
   border-radius: 12px;
   cursor: pointer;
   color: var(--mute);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   transition: all 0.2s;
   text-decoration: none;
   flex: 1;
+  position: relative;
 }
 .dock-item svg {
   width: 20px;
@@ -1086,6 +1284,60 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.5));
 }
 .dock-item.hidden { display: none; }
+.dock-badge {
+  position: absolute;
+  top: 2px;
+  right: 10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── DESKTOP + MOBILE RESPONSIVE POLISH ── */
+@media (hover: hover) {
+  .nav-row:hover {
+    background: var(--crust);
+    border-color: var(--line-hot);
+    transform: translateY(-1px);
+  }
+  .earn-cta:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .btn-sub:hover {
+    background: rgba(0, 102, 255, 0.22);
+  }
+  .dock-item:hover {
+    color: var(--ink);
+  }
+  .hud-action:hover {
+    background: var(--crust);
+    border-color: var(--line-hot);
+  }
+}
+
+@media (min-width: 640px) {
+  .shell {
+    max-width: 520px;
+    padding: 0 22px;
+  }
+  .dock {
+    max-width: 500px;
+    bottom: 14px;
+    border-radius: 22px;
+    border: 1px solid var(--line-hot);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    padding: 8px 10px;
+  }
+}
 
 /* ── TOAST & UTILITIES ── */
 .toast {
@@ -1113,16 +1365,29 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 }
 .empty {
   text-align: center;
-  padding: 40px 16px;
+  padding: 36px 16px;
   color: var(--mute);
   font-size: 13px;
   font-weight: 500;
 }
-.empty .big-ic {
-  font-size: 40px;
-  display: block;
-  margin-bottom: 10px;
-  opacity: 0.5;
+.empty-ico {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: rgba(0, 102, 255, 0.08);
+  border: 1px solid var(--line);
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty-ico svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
 }
 .spinner {
   display: inline-block;
@@ -1159,10 +1424,24 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 
 <!-- ── INITIAL CONNECT SCREEN ── -->
 <div id="connectBox" class="connect-box">
-  <div class="connect-logo"><img src="logo.png" alt="NOVA"></div>
+  <div class="connect-logo">
+    <div class="nova-thumb">
+      <img src="logo.png" alt="NOVA" onerror="this.parentElement.classList.add('use-fallback')">
+      <svg class="nova-svg-fallback" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="novaGradA" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00e5ff"/>
+            <stop offset="100%" stop-color="#0066ff"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 6 38.5 25.5 58 32 38.5 38.5 32 58 25.5 38.5 6 32 25.5 25.5Z" fill="url(#novaGradA)"/>
+        <circle cx="32" cy="32" r="6" fill="#040915"/>
+      </svg>
+    </div>
+  </div>
   <h1>NOVA · Earn</h1>
   <p id="connectMsg">Connecting to Telegram...</p>
-  <button class="retry-btn" id="retryBtn" style="display:none;" onclick="connect()">🔄 Retry</button>
+  <button class="retry-btn" id="retryBtn" style="display:none;" onclick="connect()">Retry Connection</button>
 </div>
 
 <!-- ── MAIN APP SHELL ── -->
@@ -1173,7 +1452,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     <div class="hud">
       <div class="hud-id">
         <div class="hud-avatar">
-          <div class="hud-avatar-core" id="avatar">👤</div>
+          <div class="hud-avatar-core" id="avatar">U</div>
           <div class="hud-pulse"></div>
         </div>
         <div class="hud-txt">
@@ -1182,7 +1461,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
           <div class="hud-tag" id="userHandle"></div>
         </div>
       </div>
-      <div class="hud-action" onclick="loadDash()" title="Sync Dashboard">
+      <div class="hud-action" onclick="haptic('light'); loadDash()" title="Sync Dashboard">
         <svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/></svg>
       </div>
     </div>
@@ -1191,7 +1470,13 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     <div class="orb">
       <div class="orb-brand">
         <div class="orb-brand-left">
-          <img src="logo.png" alt="NOVA">
+          <div class="nova-thumb">
+            <img src="logo.png" alt="NOVA" onerror="this.parentElement.classList.add('use-fallback')">
+            <svg class="nova-svg-fallback" viewBox="0 0 64 64" fill="none">
+              <path d="M32 6 38.5 25.5 58 32 38.5 38.5 32 58 25.5 38.5 6 32 25.5 25.5Z" fill="#00e5ff"/>
+              <circle cx="32" cy="32" r="6" fill="#040915"/>
+            </svg>
+          </div>
           <span>NOVA</span>
         </div>
         <div class="orb-brand-right">
@@ -1204,20 +1489,18 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       <div class="orb-price"><span class="orb-live"></span>COMMUNITY REWARDS</div>
     </div>
 
-    <!-- Earn CTA (Dual Ad Providers: Adsgram & AdsBitvex) -->
+    <!-- Earn CTA (Dual Ad Providers) -->
     <div class="earn-wrap">
-      <!-- Button 1: Adsgram Watch Ad -->
       <button class="earn-cta" id="watchBtn">
-        <span class="play">▶</span>
+        <span class="play"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg></span>
         <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +100 NOVA</span>
         <span class="remain" id="adBadge">20 left</span>
       </button>
 
-      <!-- Button 2: AdsBitvex Watch Ad (Placed right below Adsgram button) -->
-      <button class="earn-cta" id="adsbitvexWatchBtn" onclick="watchAdsBitvex()" style="margin-top: 10px; background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%); box-shadow: 0 10px 30px rgba(124, 58, 237, 0.4);">
-        <span class="play">▶</span>
-        <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span>
-        <span class="remain" id="adsbitvexBadge" style="background: rgba(255,255,255,0.2);">High CPM</span>
+      <button class="earn-cta adsbitvex" id="adsbitvexWatchBtn" onclick="watchAdsBitvex()">
+        <span class="play"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg></span>
+        <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +100 NOVA</span>
+        <span class="remain" id="adsbitvexBadge">High CPM</span>
       </button>
 
       <div class="earn-meter">
@@ -1230,7 +1513,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       </div>
     </div>
 
-    <!-- Quick Stats Grid (3 Columns) -->
+    <!-- Quick Stats Grid -->
     <div class="quick-grid">
       <div class="quick-cell">
         <div class="qv hot" id="statEarned">0.00</div>
@@ -1246,7 +1529,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       </div>
     </div>
 
-    <!-- Menu List (Requested Order: Leaderboard -> Referral -> About NOVA right after referral -> Tasks -> Mining -> Profile) -->
+    <!-- Menu List -->
     <div class="nav-list">
       <div class="nav-row" onclick="go('leaderboard')">
         <div class="nav-glyph gold">
@@ -1270,7 +1553,6 @@ body.is-owner-admin #page-admin.active { display: block !important; }
         <div class="nav-go"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
       </div>
 
-      <!-- About NOVA Directly After Referral -->
       <div class="nav-row" onclick="go('about')">
         <div class="nav-glyph cyan">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8h.01"/></svg>
@@ -1315,13 +1597,13 @@ body.is-owner-admin #page-admin.active { display: block !important; }
         <div class="nav-go"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
       </div>
 
-      <!-- Admin Menu Option (visible to Admin) -->
+      <!-- Admin Menu Option (visible only to verified Admin) -->
       <div class="nav-row hidden" id="adminMenuRow" onclick="go('admin')">
         <div class="nav-glyph purple">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </div>
         <div class="nav-body">
-          <div class="nt">Admin Control Center</div>
+          <div class="nt">Admin Control Center <span class="pending-pill hidden" id="adminMenuPending">0</span></div>
           <div class="ns">Manage stats, withdrawals, users & logs</div>
         </div>
         <div class="nav-go"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
@@ -1332,7 +1614,10 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   <!-- ════ 2. LEADERBOARD VIEW ════ -->
   <div id="page-leaderboard" class="page">
     <div class="sec-head">
-      <div class="sec-title">🏆 Leaderboard</div>
+      <div class="sec-title">
+        <span class="sec-ico gold"><svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0zM12 12v5m-4 3h8M8 6H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4"/></svg></span>
+        Leaderboard
+      </div>
       <div class="sec-sub">Top 20 earners of all time. Keep earning to climb higher!</div>
     </div>
     <div class="my-rank-card">
@@ -1345,49 +1630,55 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   <!-- ════ 3. REFERRAL VIEW ════ -->
   <div id="page-referral" class="page">
     <div class="sec-head">
-      <div class="sec-title">👥 Invite Friends</div>
+      <div class="sec-title">
+        <span class="sec-ico gold"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20z"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8V20"/></svg></span>
+        Invite Friends
+      </div>
       <div class="sec-sub">Earn 1,000 NOVA reward for every friend you refer.</div>
     </div>
     <div class="card-cell">
-      <div class="sec-title" style="font-size:16px; color:var(--acc); margin-bottom:6px;">🎁 Referral Rule</div>
+      <div class="sec-title" style="font-size:15px; color:var(--acc); margin-bottom:6px;">Referral Rule</div>
       <div class="sec-sub" style="margin-top:0; font-size:12.5px; color:var(--ink);">When your invited friend watches <b>10 ads</b>, you instantly receive <b>1,000 NOVA</b>!</div>
     </div>
     <div class="stat-row">
-      <div class="ic">🏆</div>
+      <div class="ic-glyph gold"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
       <div class="info">
         <div class="lbl">TOTAL REFERRALS</div>
         <div class="val acc" id="refCount" style="font-size:22px;">0</div>
       </div>
     </div>
     <div class="sec-head" style="margin:20px 0 10px;">
-      <div class="sec-title" style="font-size:15px;">🔗 Your Referral Link</div>
+      <div class="sec-title" style="font-size:15px;">Your Referral Link</div>
     </div>
     <input class="inp" id="refLink" readonly placeholder="Loading referral link...">
-    <button class="btn-sub" id="copyRefBtn">📋 Copy Referral Link</button>
+    <button class="btn-sub" id="copyRefBtn">Copy Referral Link</button>
   </div>
 
   <!-- ════ 4. ABOUT NOVA VIEW ════ -->
   <div id="page-about" class="page">
     <div class="sec-head">
-      <div class="sec-title">🔷 About NOVA</div>
+      <div class="sec-title">
+        <span class="sec-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
+        About NOVA
+      </div>
       <div class="sec-sub">Official NOVA token metrics and contract information.</div>
     </div>
     <div class="stat-row">
-      <div class="ic">🪙</div>
+      <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5a1.5 1.5 0 0 1 0 3h-5a1.5 1.5 0 0 0 0 3h5"/></svg></div>
       <div class="info">
         <div class="lbl">TOTAL SUPPLY</div>
         <div class="val acc">1,000,000,000 NOVA</div>
       </div>
     </div>
     <div class="stat-row">
-      <div class="ic">🌐</div>
+      <div class="ic-glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
       <div class="info">
         <div class="lbl">NETWORK</div>
         <div class="val">TON Blockchain (The Open Network)</div>
       </div>
     </div>
     <div class="sec-head" style="margin:20px 0 10px;">
-      <div class="sec-title" style="font-size:15px;">📄 Token Contract Address</div>
+      <div class="sec-title" style="font-size:15px;">Token Contract Address</div>
     </div>
     <div class="card-cell" style="cursor:pointer;" onclick="copyContract()">
       <div class="sec-sub" style="margin:0 0 6px; font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--faint);">Tap to copy</div>
@@ -1398,17 +1689,20 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   <!-- ════ 5. TASKS VIEW ════ -->
   <div id="page-tasks" class="page">
     <div class="sec-head">
-      <div class="sec-title">📋 Tasks</div>
+      <div class="sec-title">
+        <span class="sec-ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></span>
+        Tasks
+      </div>
       <div class="sec-sub">Complete each community task once and earn at least 50 NOVA.</div>
     </div>
 
-    <!-- Admin: Add Task (Only visible to admin) -->
+    <!-- Admin: Add Task -->
     <div id="adminTaskBox" class="admin-card" style="display:none;">
-      <div class="sec-title" style="font-size:15px; margin-bottom:12px; color:var(--acc);">⚙️ Admin: Publish Task</div>
+      <div class="sec-title" style="font-size:15px; margin-bottom:12px; color:var(--acc);">Admin: Publish Task</div>
       <input class="inp" id="taskTitle" placeholder="Task title (e.g. Join Telegram News)">
       <input class="inp" id="taskLink" placeholder="https://t.me/yourchannel">
       <input class="inp" id="taskReward" type="number" min="50" step="1" placeholder="Reward in NOVA" value="50">
-      <button class="btn-sub" id="addTaskBtn">➕ Publish Task</button>
+      <button class="btn-sub" id="addTaskBtn">Publish Task</button>
     </div>
 
     <div id="tasksList"><div class="empty"><span class="spinner"></span> Loading tasks...</div></div>
@@ -1417,11 +1711,13 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   <!-- ════ 6. MINING VIEW ════ -->
   <div id="page-mining" class="page">
     <div class="sec-head">
-      <div class="sec-title">⛏️ NOVA Mining Core</div>
+      <div class="sec-title">
+        <span class="sec-ico"><svg viewBox="0 0 24 24"><path d="m4 7 6-4 4 4-5 5zM10 12l10 10M16 18l3-3M18 20l3-3"/></svg></span>
+        NOVA Mining Core
+      </div>
       <div class="sec-sub">60 min mining session → 250 NOVA. Complete ad to collect.</div>
     </div>
 
-    <!-- High-Tech Animated Mining Core -->
     <div class="mining-visual" id="miningVisual" aria-hidden="true">
       <span class="mining-ring"></span>
       <span class="mining-ring r2"></span>
@@ -1436,47 +1732,58 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     </div>
 
     <div class="stat-row">
-      <div class="ic">⚡</div>
+      <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
       <div class="info">
         <div class="lbl">MINING STATUS</div>
         <div class="val acc" id="mineStatus">Idle</div>
       </div>
     </div>
     <div class="stat-row">
-      <div class="ic">⏱️</div>
+      <div class="ic-glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></div>
       <div class="info">
         <div class="lbl">TIME REMAINING</div>
         <div class="val" id="mineTime">60:00</div>
       </div>
     </div>
 
-    <button class="earn-cta" id="mineBtn" style="margin-top:16px;">⛏️ Start Mining (60 min)</button>
+    <button class="earn-cta" id="mineBtn" style="margin-top:16px;">Start Mining (60 min)</button>
   </div>
 
   <!-- ════ 7. WITHDRAW VIEW ════ -->
   <div id="page-withdraw" class="page">
     <div class="sec-head">
-      <div class="sec-title">💸 Withdraw</div>
-      <div class="sec-sub">Minimum 5,000 NOVA · TON Blockchain Network</div>
+      <div class="sec-title">
+        <span class="sec-ico lime"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+        Withdraw
+      </div>
+      <div class="sec-sub">Minimum 10,000 NOVA · TON Blockchain Network</div>
     </div>
 
     <div class="stat-row">
-      <div class="ic">💰</div>
+      <div class="ic-glyph lime"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
       <div class="info">
         <div class="lbl">WITHDRAWABLE BALANCE</div>
         <div class="val acc"><span id="wBalance">0.0000</span> NOVA</div>
       </div>
     </div>
 
+    <div class="wd-progress-card">
+      <div class="meter-head">
+        <span>Minimum Goal (10,000 NOVA)</span>
+        <span><b id="wdPct">0%</b></span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="wdProgFill"></div></div>
+    </div>
+
     <div class="sec-head" style="margin:20px 0 10px;">
-      <div class="sec-title" style="font-size:15px;">👛 TON Wallet Address</div>
+      <div class="sec-title" style="font-size:15px;">TON Wallet Address</div>
     </div>
     <input class="inp" id="walletInput" placeholder="Enter TON address (EQ… or UQ…)" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button class="btn-sub" id="saveWalletBtn" style="margin-bottom:12px;">💾 Save Wallet Address</button>
-    <button class="earn-cta" id="withdrawBtn">📤 Submit Withdraw Request</button>
+    <button class="btn-sub" id="saveWalletBtn" style="margin-bottom:12px;">Save Wallet Address</button>
+    <button class="earn-cta" id="withdrawBtn">Submit Withdraw Request</button>
 
     <div class="sec-head" style="margin:24px 0 10px;">
-      <div class="sec-title" style="font-size:15px;">📜 Withdrawal History</div>
+      <div class="sec-title" style="font-size:15px;">Withdrawal History</div>
     </div>
     <div id="withdrawHistory"><div class="empty">No withdrawals yet</div></div>
   </div>
@@ -1484,35 +1791,41 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   <!-- ════ 8. PROFILE VIEW ════ -->
   <div id="page-profile" class="page">
     <div class="sec-head">
-      <div class="sec-title">👤 My Profile</div>
+      <div class="sec-title">
+        <span class="sec-ico lime"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0z"/></svg></span>
+        My Profile
+      </div>
       <div class="sec-sub">Account credentials, statistics and invite list.</div>
     </div>
 
     <div id="flaggedWarning" class="flag-banner" style="display:none;">
-      <div class="ft">⚠️ Account Flagged</div>
+      <div class="ft">Account Flagged</div>
       <div class="fd" id="flagReasonText">Your account is under review. Please contact support.</div>
     </div>
 
     <div id="profileStats"><div class="empty"><span class="spinner"></span> Loading profile...</div></div>
 
     <div class="sec-head" style="margin:24px 0 10px;">
-      <div class="sec-title" style="font-size:15px;">👥 Your Referrals</div>
+      <div class="sec-title" style="font-size:15px;">Your Referrals</div>
     </div>
     <div id="referralsList"><div class="empty"><span class="spinner"></span> Loading referrals...</div></div>
   </div>
 
-  <!-- ════ 9. ADMIN PANEL VIEW (100% PRESERVED & STYLED) ════ -->
+  <!-- ════ 9. ADMIN PANEL VIEW ════ -->
   <div id="page-admin" class="page">
     <div class="sec-head">
-      <div class="sec-title">⚙️ Admin Center</div>
+      <div class="sec-title">
+        <span class="sec-ico purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        Admin Center
+      </div>
       <div class="sec-sub">Full control center: stats, withdrawals, flagged users, and security logs</div>
     </div>
 
     <div class="admin-tabs-nav">
-      <button class="btn-sub" onclick="adminTab('stats')">📊 Stats</button>
-      <button class="btn-sub" onclick="adminTab('withdrawals')">💸 Withdrawals</button>
-      <button class="btn-sub" onclick="adminTab('flagged')">🚩 Flagged</button>
-      <button class="btn-sub" onclick="adminTab('logs')">📜 Logs</button>
+      <button class="btn-sub active-tab" id="tabBtn-stats" onclick="adminTab('stats')">Stats</button>
+      <button class="btn-sub" id="tabBtn-withdrawals" onclick="adminTab('withdrawals')">Withdrawals <span id="adminWdTabBadge"></span></button>
+      <button class="btn-sub" id="tabBtn-flagged" onclick="adminTab('flagged')">Flagged</button>
+      <button class="btn-sub" id="tabBtn-logs" onclick="adminTab('logs')">Logs</button>
     </div>
 
     <!-- Admin Tab: Stats -->
@@ -1522,7 +1835,13 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 
     <!-- Admin Tab: Withdrawals -->
     <div id="adminTab-withdrawals" class="admin-tab" style="display:none;">
-      <button class="btn-sub" id="refreshWdBtn" style="margin-bottom:14px;">🔄 Refresh Withdrawal Requests</button>
+      <div class="wd-filter-bar">
+        <button class="wd-filter-btn active" data-filter="pending" onclick="setWdFilter('pending')">Pending</button>
+        <button class="wd-filter-btn" data-filter="all" onclick="setWdFilter('all')">All</button>
+        <button class="wd-filter-btn" data-filter="paid" onclick="setWdFilter('paid')">Paid</button>
+        <button class="wd-filter-btn" data-filter="rejected" onclick="setWdFilter('rejected')">Rejected</button>
+      </div>
+      <button class="btn-sub" id="refreshWdBtn" style="margin-bottom:14px;">Refresh Withdrawal Requests</button>
       <div id="wdList"><div class="empty"><span class="spinner"></span> Loading...</div></div>
     </div>
 
@@ -1559,10 +1878,10 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20z"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8V20"/></svg>
       <span>Referral</span>
     </div>
-    <!-- Admin Dock item: Unhidden for Admin -->
     <div class="dock-item hidden" id="adminNav" data-page="admin">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Admin</span>
+      <span class="dock-badge hidden" id="adminDockBadge">0</span>
     </div>
   </div>
 
@@ -1576,9 +1895,8 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 const API_URL = "https://ggxcsxwvfntynersipax.supabase.co/functions/v1/nova-api";
 const BOT_USERNAME = "NovaAirdropEarn_bot";
 const ADSGRAM_BLOCK_ID = "53039";
-const ADSBITVEX_APP_ID = "000471";
-const AD_REWARD_DISPLAY = "100";       // Adsgram
-const ADSBITVEX_REWARD_DISPLAY = "50"; // AdsBitvex
+const AD_REWARD_DISPLAY = "100";
+const MIN_WITHDRAW = 10000;
 const tg = window.Telegram?.WebApp;
 
 let adsCoolingDown = false;
@@ -1586,9 +1904,55 @@ let adResetTimer = null;
 let adResetReloading = false;
 let adController = null;
 let isAdmin = false;
-const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let currentWdFilter = "pending";
 
-// Device Fingerprinting for anti-cheat
+// Telegram Native Haptics
+function haptic(type = "light") {
+  try {
+    if (!tg?.HapticFeedback) return;
+    if (type === "success" || type === "error" || type === "warning") {
+      tg.HapticFeedback.notificationOccurred(type);
+    } else {
+      tg.HapticFeedback.impactOccurred(type);
+    }
+  } catch {}
+}
+
+// HTML Escaping to prevent XSS
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Copy helper
+async function copyText(text, successMsg = "Copied to clipboard!") {
+  haptic("light");
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(successMsg);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast(successMsg);
+  }
+}
+
+// Empty State SVG helper
+function emptyState(text) {
+  return `<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div>${esc(text)}</div>`;
+}
+
+// Device Fingerprinting
 function getDeviceId() {
   const nav = window.navigator;
   const scr = window.screen;
@@ -1620,29 +1984,25 @@ window.addEventListener("load", () => {
 });
 
 async function showRewardedAd() {
-  // 1. Primary: Adsgram (Block ID: 53039)
   if (adController) {
     try {
       const result = await adController.show();
-      if (result && result.done === true) return true;
+      if (result && result.done === true) return "adsgram";
     } catch (e) {
       console.warn("Adsgram skipped or error:", e);
     }
   }
 
-  // 2. Secondary: AdsBitvex real SDK (App ID: 000471)
   if (typeof window.showadsbitvex === "function") {
     try {
-      const res = await window.showadsbitvex();
-      // showadsbitvex resolves when ad completes/closes
-      return true;
+      await window.showadsbitvex();
+      return "adsbitvex";
     } catch (e) {
       console.warn("AdsBitvex error:", e);
     }
   }
 
-  // No ad available
-  return false;
+  return null;
 }
 
 // API Fetch helper
@@ -1663,6 +2023,7 @@ async function api(action, payload = {}) {
 
 // Toast Alert
 function toast(m, isErr = false) {
+  haptic(isErr ? "error" : "success");
   const t = document.getElementById("toast");
   t.textContent = m;
   t.className = "toast show" + (isErr ? " error" : "");
@@ -1670,12 +2031,32 @@ function toast(m, isErr = false) {
   window._tt = setTimeout(() => { t.className = "toast"; }, 2800);
 }
 
+// Update Admin Pending Badges
+function updateAdminPendingBadges(count) {
+  const n = Number(count || 0);
+  const menuBadge = document.getElementById("adminMenuPending");
+  const dockBadge = document.getElementById("adminDockBadge");
+  const tabBadge = document.getElementById("adminWdTabBadge");
+  if (menuBadge) {
+    menuBadge.textContent = n;
+    menuBadge.classList.toggle("hidden", n <= 0);
+  }
+  if (dockBadge) {
+    dockBadge.textContent = n > 99 ? "99+" : n;
+    dockBadge.classList.toggle("hidden", n <= 0);
+  }
+  if (tabBadge) {
+    tabBadge.textContent = n > 0 ? `(${n})` : "";
+  }
+}
+
 // View Routing
 function go(page) {
   if (page === "admin" && !isAdmin) {
-    toast("⛔ Access Denied: Owner Only!", true);
+    toast("Access Denied: Owner Only", true);
     return;
   }
+  haptic("light");
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".dock-item").forEach(d => d.classList.remove("active"));
   const targetPage = document.getElementById("page-" + page);
@@ -1693,23 +2074,15 @@ function go(page) {
   if (page === "leaderboard") loadLeaderboard();
   if (page === "admin") {
     if (!isAdmin) { go("home"); return; }
-    adminTab('stats');
-    loadWithdrawals();
+    adminTab("withdrawals");
   }
 }
 document.querySelectorAll(".dock-item").forEach(el => {
   el.onclick = () => go(el.dataset.page);
 });
 
-// Copy Contract helper
 function copyContract() {
-  const text = document.getElementById("contractTxt").textContent;
-  try {
-    navigator.clipboard.writeText(text);
-    toast("📋 Contract copied to clipboard!");
-  } catch {
-    toast("📋 Contract: " + text);
-  }
+  copyText(document.getElementById("contractTxt").textContent, "Contract copied to clipboard!");
 }
 
 // Connect to Telegram
@@ -1719,7 +2092,7 @@ async function connect() {
   retry.style.display = "none";
 
   if (!tg || !tg.initData) {
-    msg.innerHTML = "⚠️ Open inside Telegram<br><small style='font-size:11px; color:#ef4444;'>Launch this app via your Telegram Bot menu button.</small>";
+    msg.innerHTML = "Open inside Telegram<br><small style='font-size:11px; color:#ef4444;'>Launch this app via your Telegram Bot menu button.</small>";
     retry.style.display = "inline-block";
     return;
   }
@@ -1735,14 +2108,20 @@ async function connect() {
     document.getElementById("userName").textContent = fullName;
     document.getElementById("userHandle").textContent = u.username ? "@" + u.username : "";
     const av = document.getElementById("avatar");
-    if (u.photo_url) av.innerHTML = `<img src="${u.photo_url}" alt="${fullName}">`;
-    else av.textContent = (u.first_name || "U")[0].toUpperCase();
+    if (u.photo_url) {
+      const img = document.createElement("img");
+      img.src = u.photo_url;
+      img.alt = fullName;
+      av.replaceChildren(img);
+    } else {
+      av.textContent = (u.first_name || "U")[0].toUpperCase();
+    }
   }
 
   try {
     msg.textContent = "Syncing account...";
     const d = await api("dashboard");
-    msg.textContent = "✅ Connected!";
+    msg.textContent = "Connected!";
     document.getElementById("connectBox").style.display = "none";
     document.getElementById("mainApp").style.display = "block";
 
@@ -1753,23 +2132,19 @@ async function connect() {
       document.getElementById("adminMenuRow")?.classList.remove("hidden");
       const atb = document.getElementById("adminTaskBox");
       if (atb) atb.style.display = "block";
+      updateAdminPendingBadges(d.pending_withdrawals || 0);
     } else {
       document.body.classList.remove("is-owner-admin");
       document.getElementById("adminNav")?.classList.add("hidden");
       document.getElementById("adminMenuRow")?.classList.add("hidden");
       const atb = document.getElementById("adminTaskBox");
       if (atb) atb.style.display = "none";
-      const pAdmin = document.getElementById("page-admin");
-      if (pAdmin) { pAdmin.classList.remove("active"); }
-    }
-
-    if (isDesktop) {
-      setTimeout(() => toast("ℹ️ Note: Ad rewards work best on mobile Telegram"), 1400);
+      document.getElementById("page-admin")?.classList.remove("active");
     }
 
     renderDash(d);
   } catch (e) {
-    msg.innerHTML = "❌ Connection failed<br><small style='color:#ef4444;font-size:11.5px;'>" + e.message + "</small>";
+    msg.innerHTML = "Connection failed<br><small style='color:#ef4444;font-size:11.5px;'>" + esc(e.message) + "</small>";
     retry.style.display = "inline-block";
   }
 }
@@ -1782,12 +2157,16 @@ function renderDash(d) {
   const resetAt = d.user.ads_reset_at ? Date.parse(d.user.ads_reset_at) : 0;
   adsCoolingDown = adCount >= 20 && resetAt > Date.now();
 
+  if (isAdmin && typeof d.pending_withdrawals === "number") {
+    updateAdminPendingBadges(d.pending_withdrawals);
+  }
+
   const elBal = document.getElementById("balanceBig");
   if (elBal) elBal.textContent = b.toFixed(2);
   const elAdsToday = document.getElementById("adsToday");
   if (elAdsToday) elAdsToday.textContent = adCount;
   const elBadge = document.getElementById("adBadge");
-  if (elBadge) elBadge.textContent = (Math.max(0, 20 - adCount)) + " left";
+  if (elBadge) elBadge.textContent = Math.max(0, 20 - adCount) + " left";
   const elProg = document.getElementById("progFill");
   if (elProg) elProg.style.width = Math.min(100, (adCount / 20) * 100) + "%";
 
@@ -1803,6 +2182,9 @@ function renderDash(d) {
   const hint = document.getElementById("adsResetHint");
   clearInterval(adResetTimer);
 
+  const playSvg = `<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>`;
+  const waitSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
+
   const updateCooldown = () => {
     const msLeft = resetAt - Date.now();
     if (adCount >= 20 && msLeft > 0) {
@@ -1811,11 +2193,11 @@ function renderDash(d) {
       if (hint) hint.textContent = `Limit reached · rewards reset in ${hours}h ${minutes}m.`;
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span class="play">⏳</span> <span>Ad Limit · ${hours}h ${minutes}m</span> <span class="remain" id="adBadge">0 left</span>`;
+        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Ad Limit · ${hours}h ${minutes}m</span> <span class="remain" id="adBadge">0 left</span>`;
       }
       if (bvBtn) {
         bvBtn.disabled = true;
-        bvBtn.innerHTML = `<span class="play">⏳</span> <span>AdsBitvex · Resets in ${hours}h ${minutes}m</span> <span class="remain" id="adsbitvexBadge">0 left</span>`;
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex · Resets in ${hours}h ${minutes}m</span> <span class="remain" id="adsbitvexBadge">0 left</span>`;
       }
       return;
     }
@@ -1823,7 +2205,7 @@ function renderDash(d) {
       if (hint) hint.textContent = "Resetting 12-hour limit…";
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span class="play">⏳</span> <span>Refreshing limit…</span>`;
+        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Refreshing limit…</span>`;
       }
       if (bvBtn) bvBtn.disabled = true;
       if (!adResetReloading) {
@@ -1836,11 +2218,11 @@ function renderDash(d) {
     adsCoolingDown = false;
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<span class="play">▶</span> <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adBadge">${Math.max(0, 20 - adCount)} left</span>`;
+      btn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adBadge">${Math.max(0, 20 - adCount)} left</span>`;
     }
     if (bvBtn) {
       bvBtn.disabled = false;
-      bvBtn.innerHTML = `<span class="play">▶</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +100 NOVA</span> <span class="remain" id="adsbitvexBadge" style="background: rgba(255,255,255,0.2);">High CPM</span>`;
+      bvBtn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adsbitvexBadge">High CPM</span>`;
     }
     if (hint) hint.textContent = "Limit resets 12 hours after your 20th ad.";
   };
@@ -1863,39 +2245,40 @@ async function loadDash() {
 // Watch Ad Handler (Adsgram)
 document.getElementById("watchBtn").onclick = async () => {
   if (adsCoolingDown) {
-    toast("⏳ 20 ads limit reached for this 12-hour cycle", true);
+    toast("20 ads limit reached for this 12-hour cycle", true);
     return;
   }
+  haptic("medium");
   const btn = document.getElementById("watchBtn");
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = `<span class="spinner"></span> <span>Loading ad...</span>`;
   }
   try {
-    const rewarded = await showRewardedAd();
-    if (!rewarded) {
+    const networkUsed = await showRewardedAd();
+    if (!networkUsed) {
       toast("Ad was skipped or not completed", true);
       return;
     }
-    const r = await api("ad_reward", { ad_token: "tkn_" + Date.now(), network: "adsgram" });
-    toast(`✅ +${AD_REWARD_DISPLAY} NOVA added!`);
+    const r = await api("ad_reward", { ad_token: "tkn_" + Date.now(), network: networkUsed });
+    toast(`+${AD_REWARD_DISPLAY} NOVA added!`);
     if (r.referral_bonus_paid) {
-      toast("🎉 Your referrer was awarded 1,000 NOVA!");
+      toast("Your referrer was awarded 1,000 NOVA!");
     }
-    loadDash();
   } catch (e) {
     toast(e.message || "Ad currently unavailable", true);
   } finally {
-    loadDash();
+    await loadDash();
   }
 };
 
 // Dedicated AdsBitvex Watch Ad Handler
 async function watchAdsBitvex() {
   if (adsCoolingDown) {
-    toast("⏳ 20 ads limit reached for this 12-hour cycle", true);
+    toast("20 ads limit reached for this 12-hour cycle", true);
     return;
   }
+  haptic("medium");
   const btn = document.getElementById("adsbitvexWatchBtn");
   if (btn) {
     btn.disabled = true;
@@ -1903,18 +2286,15 @@ async function watchAdsBitvex() {
   }
   try {
     let completed = false;
-
-    // Real AdsBitvex SDK: window.showadsbitvex() (App ID: 000471)
     if (typeof window.showadsbitvex === "function") {
       try {
         await window.showadsbitvex();
-        completed = true; // resolves when ad finishes or is closed
+        completed = true;
       } catch (err) {
         console.warn("AdsBitvex SDK error:", err);
-        completed = false;
       }
     } else {
-      toast("⚠️ AdsBitvex ad not available right now", true);
+      toast("AdsBitvex ad not available right now", true);
       return;
     }
 
@@ -1924,15 +2304,14 @@ async function watchAdsBitvex() {
     }
 
     const r = await api("ad_reward", { ad_token: "bv_" + Date.now(), network: "adsbitvex" });
-    toast(`✅ +${AD_REWARD_DISPLAY} NOVA added via AdsBitvex!`);
+    toast(`+${AD_REWARD_DISPLAY} NOVA added via AdsBitvex!`);
     if (r.referral_bonus_paid) {
-      toast("🎉 Your referrer was awarded 1,000 NOVA!");
+      toast("Your referrer was awarded 1,000 NOVA!");
     }
-    loadDash();
   } catch (e) {
     toast(e.message || "Failed to load AdsBitvex ad", true);
   } finally {
-    loadDash();
+    await loadDash();
   }
 }
 
@@ -1944,29 +2323,30 @@ async function loadLeaderboard() {
     const d = await api("top_earners");
     document.getElementById("myRankVal").textContent = d.my_rank > 0 ? `#${d.my_rank}` : "Unranked";
     if (!d.top || !d.top.length) {
-      list.innerHTML = `<div class="empty"><span class="big-ic">🏆</span>No rankings recorded yet</div>`;
+      list.innerHTML = emptyState("No rankings recorded yet");
       return;
     }
     list.innerHTML = "";
     d.top.forEach((u, i) => {
       const pos = i + 1;
       const cls = pos === 1 ? "gold" : pos === 2 ? "silver" : pos === 3 ? "bronze" : "";
-      const medal = pos === 1 ? "🥇" : pos === 2 ? "🥈" : pos === 3 ? "🥉" : `#${pos}`;
       const name = [u.first_name, u.username ? "@" + u.username : ""].filter(Boolean).join(" ") || "Community Member";
+      const initial = (u.first_name || u.username || "N")[0].toUpperCase();
       const el = document.createElement("div");
       el.className = "rank-row " + cls;
       el.innerHTML = `
-        <div class="rank-pos">${medal}</div>
+        <div class="rank-pos">#${pos}</div>
+        <div class="rank-avatar">${esc(initial)}</div>
         <div class="rank-body">
-          <div class="rn">${name}</div>
-          <div class="ru">${u.ads_watched_total || 0} ads watched</div>
+          <div class="rn">${esc(name)}</div>
+          <div class="ru">${Number(u.ads_watched_total || 0)} ads watched</div>
         </div>
         <div class="rank-amt">${Number(u.total_earned || 0).toFixed(2)}</div>
       `;
       list.appendChild(el);
     });
   } catch (e) {
-    list.innerHTML = `<div class="empty">${e.message}</div>`;
+    list.innerHTML = emptyState(e.message);
   }
 }
 
@@ -1977,7 +2357,7 @@ async function loadTasks() {
   try {
     const d = await api("tasks_list");
     if (!d.tasks || !d.tasks.length) {
-      list.innerHTML = `<div class="empty"><span class="big-ic">📭</span>No active tasks. Check back soon!</div>`;
+      list.innerHTML = emptyState("No active tasks. Check back soon!");
       return;
     }
     list.innerHTML = "";
@@ -1986,37 +2366,59 @@ async function loadTasks() {
       const row = document.createElement("div");
       row.className = "task-row";
       row.innerHTML = `
-        <div>
-          <div class="tt">${t.title}</div>
-          <div class="tr">💰 +${t.reward} NOVA</div>
+        <div class="task-left">
+          <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+          <div>
+            <div class="tt">${esc(t.title)}</div>
+            <div class="tr">+${Number(t.reward)} NOVA</div>
+          </div>
         </div>
-        <button class="task-btn ${done ? 'done' : ''}">${done ? '✅ Done' : 'Go & Claim'}</button>
+        <div class="task-actions">
+          <button class="task-btn ${done ? 'done' : ''}">${done ? 'Done' : 'Go & Claim'}</button>
+          ${isAdmin ? `<button class="task-del-btn" title="Remove task"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>` : ""}
+        </div>
       `;
       list.appendChild(row);
 
-      row.querySelector("button").onclick = async (ev) => {
+      const claimBtn = row.querySelector(".task-btn");
+      claimBtn.onclick = async () => {
         if (done) return;
-        const btn = ev.target;
+        haptic("light");
         if (tg) tg.openTelegramLink(t.link);
         else window.open(t.link, "_blank");
-        btn.textContent = "Verifying...";
-        btn.disabled = true;
+        claimBtn.textContent = "Verifying...";
+        claimBtn.disabled = true;
         setTimeout(async () => {
           try {
             const r = await api("task_complete", { task_id: t.id });
-            toast(`✅ +${r.reward} NOVA earned!`);
+            toast(`+${r.reward} NOVA earned!`);
             loadTasks();
             loadDash();
           } catch (e) {
             toast(e.message, true);
-            btn.textContent = "Go & Claim";
-            btn.disabled = false;
+            claimBtn.textContent = "Go & Claim";
+            claimBtn.disabled = false;
           }
         }, 4000);
       };
+
+      const delBtn = row.querySelector(".task-del-btn");
+      if (delBtn) {
+        delBtn.onclick = async () => {
+          delBtn.disabled = true;
+          try {
+            await api("task_delete", { task_id: t.id });
+            toast("Task removed");
+            loadTasks();
+          } catch (e) {
+            toast(e.message, true);
+            delBtn.disabled = false;
+          }
+        };
+      }
     });
   } catch (e) {
-    list.innerHTML = `<div class="empty">${e.message}</div>`;
+    list.innerHTML = emptyState(e.message);
   }
 }
 
@@ -2033,7 +2435,7 @@ document.getElementById("addTaskBtn").onclick = async () => {
   btn.textContent = "Publishing...";
   try {
     await api("task_create", { title, link, reward });
-    toast("✅ Task published!");
+    toast("Task published!");
     document.getElementById("taskTitle").value = "";
     document.getElementById("taskLink").value = "";
     document.getElementById("taskReward").value = "50";
@@ -2042,7 +2444,7 @@ document.getElementById("addTaskBtn").onclick = async () => {
     toast(e.message, true);
   } finally {
     btn.disabled = false;
-    btn.textContent = "➕ Publish Task";
+    btn.textContent = "Publish Task";
   }
 };
 
@@ -2069,12 +2471,12 @@ function renderMining(d) {
   if (d.canCollect) {
     s.textContent = "Ready to collect";
     t.textContent = "00:00";
-    b.textContent = "💎 Collect 250 NOVA";
+    b.textContent = "Collect 250 NOVA";
     b.disabled = false;
     b.onclick = collectMining;
   } else if (!d.canStart && d.remaining > 0) {
     s.textContent = "Mining in progress...";
-    b.textContent = "⛏️ Mining in progress...";
+    b.textContent = "Mining in progress...";
     b.disabled = true;
     let left = d.remaining;
     const tick = () => {
@@ -2087,19 +2489,20 @@ function renderMining(d) {
   } else {
     s.textContent = "Idle";
     t.textContent = "60:00";
-    b.textContent = "⛏️ Start Mining (60 min)";
+    b.textContent = "Start Mining (60 min)";
     b.disabled = false;
     b.onclick = startMining;
   }
 }
 
 async function startMining() {
+  haptic("medium");
   const b = document.getElementById("mineBtn");
   b.disabled = true;
   b.textContent = "Starting...";
   try {
     await api("mining_start");
-    toast("⛏️ 60-minute mining started!");
+    toast("60-minute mining started!");
     loadMining();
   } catch (e) {
     toast(e.message, true);
@@ -2108,10 +2511,7 @@ async function startMining() {
 }
 
 async function collectMining() {
-  if (isDesktop) {
-    toast("⚠️ Ads work only on mobile Telegram", true);
-    return;
-  }
+  haptic("medium");
   const b = document.getElementById("mineBtn");
   b.disabled = true;
   b.textContent = "Loading ad...";
@@ -2122,7 +2522,7 @@ async function collectMining() {
       return loadMining();
     }
     const r = await api("mining_collect", { ad_token: "m_" + Date.now() });
-    toast(`💎 +${r.reward} NOVA collected!`);
+    toast(`+${r.reward} NOVA collected!`);
     loadMining();
     loadDash();
   } catch (e) {
@@ -2139,20 +2539,37 @@ function isTonAddress(addr) {
 async function loadWithdraw() {
   try {
     const d = await api("withdraw_info");
-    document.getElementById("wBalance").textContent = Number(d.balance).toFixed(4);
+    const bal = Number(d.balance || 0);
+    document.getElementById("wBalance").textContent = bal.toFixed(4);
     if (d.wallet) document.getElementById("walletInput").value = d.wallet;
+
+    const pct = Math.min(100, Math.floor((bal / MIN_WITHDRAW) * 100));
+    document.getElementById("wdPct").textContent = `${pct}%`;
+    document.getElementById("wdProgFill").style.width = `${pct}%`;
+
+    const wBtn = document.getElementById("withdrawBtn");
+    if (wBtn) {
+      if (bal < MIN_WITHDRAW) {
+        wBtn.disabled = true;
+        wBtn.textContent = `Need ${(MIN_WITHDRAW - bal).toFixed(0)} more NOVA`;
+      } else {
+        wBtn.disabled = false;
+        wBtn.textContent = "Submit Withdraw Request";
+      }
+    }
+
     const h = document.getElementById("withdrawHistory");
     if (!d.history || !d.history.length) {
-      h.innerHTML = `<div class="empty"><span class="big-ic">📜</span>No withdrawals yet</div>`;
+      h.innerHTML = emptyState("No withdrawals yet");
       return;
     }
     h.innerHTML = d.history.map(w => `
       <div class="wd-item">
         <div class="row">
           <span class="amount">${Number(w.amount).toFixed(2)} NOVA</span>
-          <span class="wd-badge ${w.status}">${w.status}</span>
+          <span class="wd-badge ${esc(w.status)}">${esc(w.status)}</span>
         </div>
-        <div class="meta">Wallet: ${w.wallet}</div>
+        <div class="meta">Wallet: ${esc(w.wallet)}</div>
         <div class="meta">${new Date(w.created_at).toLocaleString()}</div>
       </div>
     `).join("");
@@ -2166,7 +2583,7 @@ document.getElementById("saveWalletBtn").onclick = async () => {
   if (!isTonAddress(w)) return toast("Enter a valid TON address (EQ… or UQ…)", true);
   try {
     await api("set_wallet", { wallet: w });
-    toast("✅ TON wallet saved!");
+    toast("TON wallet saved!");
   } catch (e) {
     toast(e.message, true);
   }
@@ -2175,13 +2592,18 @@ document.getElementById("saveWalletBtn").onclick = async () => {
 document.getElementById("withdrawBtn").onclick = async () => {
   const w = document.getElementById("walletInput").value.trim();
   if (!isTonAddress(w)) return toast("Please enter and save a valid TON wallet first", true);
+  haptic("medium");
+  const btn = document.getElementById("withdrawBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
   try {
     await api("withdraw_request", { wallet: w });
-    toast("✅ Withdrawal request submitted!");
-    loadWithdraw();
-    loadDash();
+    toast("Withdrawal request submitted!");
+    await loadWithdraw();
+    await loadDash();
   } catch (e) {
     toast(e.message, true);
+    await loadWithdraw();
   }
 };
 
@@ -2189,24 +2611,16 @@ document.getElementById("withdrawBtn").onclick = async () => {
 async function loadReferral() {
   try {
     const d = await api("referral_info");
-    document.getElementById("refLink").value = d.link || `https://t.me/${BOT_USERNAME}?startapp=ref_${tg?.initDataUnsafe?.user?.id || ''}`;
+    document.getElementById("refLink").value = d.link || `https://t.me/${BOT_USERNAME}?startapp=ref_${tg?.initDataUnsafe?.user?.id || ""}`;
     document.getElementById("refCount").textContent = d.count || 0;
   } catch (e) {
     toast(e.message, true);
   }
 }
 
-document.getElementById("copyRefBtn").onclick = async () => {
-  const i = document.getElementById("refLink");
-  if (!i.value) return;
-  try {
-    await navigator.clipboard.writeText(i.value);
-    toast("📋 Referral link copied!");
-  } catch {
-    i.select();
-    document.execCommand("copy");
-    toast("📋 Referral link copied!");
-  }
+document.getElementById("copyRefBtn").onclick = () => {
+  const val = document.getElementById("refLink").value;
+  if (val) copyText(val, "Referral link copied!");
 };
 
 // Profile
@@ -2229,45 +2643,65 @@ async function loadProfile() {
       <div class="stat-cell-grid">
         <div class="stat-pill"><div class="lbl">Total Earned</div><div class="val acc">${Number(p.total_earned || 0).toFixed(2)}</div></div>
         <div class="stat-pill"><div class="lbl">Balance</div><div class="val">${Number(p.balance || 0).toFixed(2)}</div></div>
-        <div class="stat-pill"><div class="lbl">Ads Watched</div><div class="val lime">${p.ads_watched_total || 0}</div></div>
-        <div class="stat-pill"><div class="lbl">Referrals</div><div class="val">${p.referral_count || 0}</div></div>
+        <div class="stat-pill"><div class="lbl">Ads Watched</div><div class="val lime">${Number(p.ads_watched_total || 0)}</div></div>
+        <div class="stat-pill"><div class="lbl">Referrals</div><div class="val">${Number(p.referral_count || 0)}</div></div>
       </div>
-      <div class="stat-row"><div class="ic">📅</div><div class="info"><div class="lbl">MEMBER SINCE</div><div class="val">${joinedDate}</div></div></div>
-      <div class="stat-row"><div class="ic">🆔</div><div class="info"><div class="lbl">TELEGRAM ID</div><div class="val">${p.telegram_id}</div></div></div>
+      <div class="stat-row">
+        <div class="ic-glyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="info"><div class="lbl">MEMBER SINCE</div><div class="val">${esc(joinedDate)}</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h4M14 14h3"/></svg></div>
+        <div class="info"><div class="lbl">TELEGRAM ID</div><div class="val">${esc(p.telegram_id)}</div></div>
+      </div>
     `;
 
     if (!d.referrals || !d.referrals.length) {
-      refList.innerHTML = `<div class="empty"><span class="big-ic">👥</span>No referrals yet. Share your invite link!</div>`;
+      refList.innerHTML = emptyState("No referrals yet. Share your invite link!");
     } else {
       refList.innerHTML = d.referrals.map(r => {
         const name = [r.first_name, r.username ? "@" + r.username : ""].filter(Boolean).join(" ") || "Friend";
+        const watched = Number(r.ads_watched_total || 0);
         return `
           <div class="stat-row">
-            <div class="ic">👤</div>
+            <div class="ic-glyph gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0z"/></svg></div>
             <div class="info">
-              <div class="lbl">${name}</div>
-              <div class="val">${r.ads_watched_total || 0} ads watched ${r.ads_watched_total >= 10 ? '· <span style="color:var(--lime);">✅ 1,000 NOVA Claimed</span>' : '· (' + (10 - (r.ads_watched_total || 0)) + ' ads left)'}</div>
+              <div class="lbl">${esc(name)}</div>
+              <div class="val">${watched} ads watched ${watched >= 10 ? '· <span style="color:var(--lime);">1,000 NOVA Claimed</span>' : '· (' + (10 - watched) + ' ads left)'}</div>
             </div>
           </div>
         `;
       }).join("");
     }
   } catch (e) {
-    stats.innerHTML = `<div class="empty">${e.message}</div>`;
+    stats.innerHTML = emptyState(e.message);
     refList.innerHTML = "";
   }
 }
 
-// ════ ADMIN PANEL TABS & FUNCTIONS (100% PRESERVED & WORKING) ════
+// ════ ADMIN PANEL TABS & FUNCTIONS ════
 function adminTab(tab) {
-  if (!isAdmin) { toast("⛔ Access Denied: Owner Only!", true); return; }
+  if (!isAdmin) { toast("Access Denied: Owner Only", true); return; }
+  haptic("light");
   document.querySelectorAll(".admin-tab").forEach(t => t.style.display = "none");
+  document.querySelectorAll(".admin-tabs-nav button").forEach(b => b.classList.remove("active-tab"));
   const target = document.getElementById("adminTab-" + tab);
   if (target) target.style.display = "block";
+  document.getElementById("tabBtn-" + tab)?.classList.add("active-tab");
+
   if (tab === "stats") loadAdminStats();
   if (tab === "withdrawals") loadWithdrawals();
   if (tab === "flagged") loadFlagged();
   if (tab === "logs") loadLogs();
+}
+
+function setWdFilter(filter) {
+  haptic("light");
+  currentWdFilter = filter;
+  document.querySelectorAll(".wd-filter-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.filter === filter);
+  });
+  loadWithdrawals();
 }
 
 async function loadAdminStats() {
@@ -2276,29 +2710,31 @@ async function loadAdminStats() {
   try {
     const d = await api("admin_stats");
     const s = d.stats;
+    updateAdminPendingBadges(s.pending_withdrawals || 0);
+
     let chartHtml = "";
     if (d.daily && d.daily.length) {
       const maxVal = Math.max(...d.daily.map(x => x.new_users || 0), 1);
       chartHtml = `<div class="chart-box">`;
       d.daily.forEach(day => {
         const h = Math.max(4, ((day.new_users || 0) / maxVal) * 100);
-        const dateLabel = new Date(day.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-        chartHtml += `<div class="chart-col" style="height:${h}%"><span class="val">${day.new_users || 0}</span><span class="lbl">${dateLabel}</span></div>`;
+        const dateLabel = new Date(day.date).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+        chartHtml += `<div class="chart-col" style="height:${h}%"><span class="val">${Number(day.new_users || 0)}</span><span class="lbl">${esc(dateLabel)}</span></div>`;
       });
       chartHtml += `</div><div style="font-size:11px; color:var(--mute); text-align:center; margin-bottom:18px;">New registrations · past 7 days</div>`;
     }
     box.innerHTML = `
       ${chartHtml}
       <div class="stat-cell-grid">
-        <div class="stat-pill"><div class="lbl">Total Users</div><div class="val">${s.total_users}</div></div>
-        <div class="stat-pill"><div class="lbl">Active 24h</div><div class="val lime">${s.dau}</div></div>
-        <div class="stat-pill"><div class="lbl">Total Ads</div><div class="val">${s.total_ads}</div></div>
-        <div class="stat-pill"><div class="lbl">Flagged</div><div class="val coral">${s.flagged_users}</div></div>
-        <div class="stat-pill"><div class="lbl">Pending WDs</div><div class="val coral">${s.pending_withdrawals}</div></div>
+        <div class="stat-pill"><div class="lbl">Total Users</div><div class="val">${Number(s.total_users)}</div></div>
+        <div class="stat-pill"><div class="lbl">Active 24h</div><div class="val lime">${Number(s.dau)}</div></div>
+        <div class="stat-pill"><div class="lbl">Total Ads</div><div class="val">${Number(s.total_ads)}</div></div>
+        <div class="stat-pill"><div class="lbl">Flagged</div><div class="val coral">${Number(s.flagged_users)}</div></div>
+        <div class="stat-pill"><div class="lbl">Pending WDs</div><div class="val coral">${Number(s.pending_withdrawals)}</div></div>
         <div class="stat-pill"><div class="lbl">Total Paid</div><div class="val lime">${Number(s.total_paid).toFixed(2)}</div></div>
       </div>
       <div class="stat-row">
-        <div class="ic">💰</div>
+        <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
         <div class="info">
           <div class="lbl">TOTAL USER BALANCES</div>
           <div class="val acc">${Number(s.total_balance).toFixed(2)} NOVA</div>
@@ -2306,7 +2742,7 @@ async function loadAdminStats() {
       </div>
     `;
   } catch (e) {
-    box.innerHTML = `<div class="empty">${e.message}</div>`;
+    box.innerHTML = emptyState(e.message);
   }
 }
 
@@ -2314,59 +2750,82 @@ async function loadWithdrawals() {
   const box = document.getElementById("wdList");
   box.innerHTML = `<div class="empty"><span class="spinner"></span> Loading withdrawals...</div>`;
   try {
-    const d = await api("admin_list_withdrawals");
+    const d = await api("admin_list_withdrawals", { status: currentWdFilter });
+    updateAdminPendingBadges(d.pending_count || 0);
     const list = d.withdrawals || [];
     if (!list.length) {
-      box.innerHTML = `<div class="empty"><span class="big-ic">📭</span>No withdrawal requests</div>`;
+      box.innerHTML = emptyState(`No ${currentWdFilter === "all" ? "" : currentWdFilter + " "}withdrawal requests`);
       return;
     }
     box.innerHTML = "";
     list.forEach(w => {
+      const userDisplay = [w.first_name, w.username ? "@" + w.username : ""].filter(Boolean).join(" ");
       const el = document.createElement("div");
       el.className = "wd-item";
       el.innerHTML = `
         <div class="row">
           <span class="amount">${Number(w.amount).toFixed(2)} NOVA</span>
           <span>
-            <span class="wd-badge ${w.status}">${w.status}</span>
-            ${w.flagged ? `<span class="wd-badge flagged">🚩 FLAGGED</span>` : ''}
+            <span class="wd-badge ${esc(w.status)}">${esc(w.status)}</span>
+            ${w.flagged ? `<span class="wd-badge flagged">FLAGGED</span>` : ""}
           </span>
         </div>
-        <div class="meta">User: ${w.telegram_id}${w.username ? ' (@' + w.username + ')' : ''}</div>
-        <div class="meta">Wallet: ${w.wallet}</div>
+        <div class="meta">ID #${Number(w.id)} · User: ${esc(w.telegram_id)}${userDisplay ? " (" + esc(userDisplay) + ")" : ""}</div>
+        <div class="wd-wallet-row">
+          <span class="wd-wallet-txt">${esc(w.wallet)}</span>
+          <button class="mini-copy-btn" type="button">Copy</button>
+        </div>
         <div class="meta">${new Date(w.created_at).toLocaleString()}</div>
-        ${w.flag_reason ? `<div class="meta" style="color:var(--coral);">⚠️ ${w.flag_reason}</div>` : ''}
+        ${w.flag_reason ? `<div class="meta" style="color:var(--coral);">${esc(w.flag_reason)}</div>` : ""}
       `;
+      el.querySelector(".mini-copy-btn").onclick = () => copyText(w.wallet, "Wallet copied!");
+
       if (w.status === "pending") {
         const act = document.createElement("div");
         act.className = "wd-actions";
         const btnApprove = document.createElement("button");
         btnApprove.className = "btn-approve";
-        btnApprove.textContent = "✅ Mark Paid";
+        btnApprove.textContent = "Mark Paid";
+
+        const btnReject = document.createElement("button");
+        btnReject.className = "btn-reject";
+        btnReject.textContent = "Reject & Refund";
+
         btnApprove.onclick = async () => {
+          btnApprove.disabled = true;
+          btnReject.disabled = true;
           try {
             await api("admin_mark_withdrawal", { id: w.id, status: "paid" });
             toast("Withdrawal marked paid");
             loadWithdrawals();
-          } catch (e) { toast(e.message, true); }
+          } catch (e) {
+            toast(e.message, true);
+            btnApprove.disabled = false;
+            btnReject.disabled = false;
+          }
         };
-        const btnReject = document.createElement("button");
-        btnReject.className = "btn-reject";
-        btnReject.textContent = "❌ Reject & Refund";
+
         btnReject.onclick = async () => {
+          btnApprove.disabled = true;
+          btnReject.disabled = true;
           try {
             await api("admin_mark_withdrawal", { id: w.id, status: "rejected" });
             toast("Withdrawal rejected & balance refunded");
             loadWithdrawals();
-          } catch (e) { toast(e.message, true); }
+          } catch (e) {
+            toast(e.message, true);
+            btnApprove.disabled = false;
+            btnReject.disabled = false;
+          }
         };
+
         act.append(btnApprove, btnReject);
         el.append(act);
       }
       box.append(el);
     });
   } catch (e) {
-    box.innerHTML = `<div class="empty">${e.message}</div>`;
+    box.innerHTML = emptyState(e.message);
   }
 }
 document.getElementById("refreshWdBtn").onclick = loadWithdrawals;
@@ -2378,7 +2837,7 @@ async function loadFlagged() {
     const d = await api("admin_flagged_users");
     const list = d.flagged || [];
     if (!list.length) {
-      box.innerHTML = `<div class="empty"><span class="big-ic">✅</span>No flagged users. Clean!</div>`;
+      box.innerHTML = emptyState("No flagged users. Clean!");
       return;
     }
     box.innerHTML = "";
@@ -2388,33 +2847,37 @@ async function loadFlagged() {
       el.className = "wd-item";
       el.innerHTML = `
         <div class="row">
-          <span class="amount" style="font-size:14px;">${name}</span>
-          <span class="wd-badge flagged">🚩 FLAGGED</span>
+          <span class="amount" style="font-size:14px;">${esc(name)}</span>
+          <span class="wd-badge flagged">FLAGGED</span>
         </div>
-        <div class="meta">Telegram ID: ${u.telegram_id}</div>
+        <div class="meta">Telegram ID: ${esc(u.telegram_id)}</div>
         <div class="meta">Balance: ${Number(u.balance || 0).toFixed(2)} NOVA</div>
-        <div class="meta">Device: ${(u.device_id || "unknown").slice(0, 32)}</div>
-        <div class="meta">IP: ${u.register_ip || "unknown"}</div>
-        <div class="meta" style="color:var(--coral);">⚠️ ${u.flag_reason || "Suspicious device activity"}</div>
+        <div class="meta">Device: ${esc((u.device_id || "unknown").slice(0, 32))}</div>
+        <div class="meta">IP: ${esc(u.register_ip || "unknown")}</div>
+        <div class="meta" style="color:var(--coral);">${esc(u.flag_reason || "Suspicious device activity")}</div>
       `;
       const act = document.createElement("div");
       act.className = "wd-actions";
       const unflagBtn = document.createElement("button");
       unflagBtn.className = "btn-approve";
-      unflagBtn.textContent = "✅ Remove Flag";
+      unflagBtn.textContent = "Remove Flag";
       unflagBtn.onclick = async () => {
+        unflagBtn.disabled = true;
         try {
           await api("admin_unflag_user", { telegram_id: u.telegram_id });
           toast("User flag removed");
           loadFlagged();
-        } catch (e) { toast(e.message, true); }
+        } catch (e) {
+          toast(e.message, true);
+          unflagBtn.disabled = false;
+        }
       };
       act.append(unflagBtn);
       el.append(act);
       box.append(el);
     });
   } catch (e) {
-    box.innerHTML = `<div class="empty">${e.message}</div>`;
+    box.innerHTML = emptyState(e.message);
   }
 }
 
@@ -2425,25 +2888,28 @@ async function loadLogs() {
     const d = await api("admin_security_logs");
     const logs = d.logs || [];
     if (!logs.length) {
-      box.innerHTML = `<div class="empty"><span class="big-ic">📜</span>No security events recorded</div>`;
+      box.innerHTML = emptyState("No security events recorded");
       return;
     }
     box.innerHTML = "";
     logs.forEach(l => {
+      const isFlag = l.event_type === "MULTI_ACCOUNT_FLAG" || l.event_type === "WITHDRAW_BLOCKED_FLAGGED";
       const el = document.createElement("div");
       el.className = "stat-row";
       el.innerHTML = `
-        <div class="ic" style="font-size:15px;">${l.event_type === "MULTI_ACCOUNT_FLAG" ? "🚩" : "📌"}</div>
+        <div class="ic-glyph ${isFlag ? "coral" : "cyan"}"><svg viewBox="0 0 24 24">${isFlag
+          ? '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+          : '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>'}</svg></div>
         <div class="info">
-          <div class="lbl">${l.event_type}</div>
-          <div class="val" style="font-size:12px;">User ${l.telegram_id} · ${new Date(l.created_at).toLocaleString()}</div>
-          <div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">${l.details || ''}</div>
+          <div class="lbl">${esc(l.event_type)}</div>
+          <div class="val" style="font-size:12px;">User ${esc(l.telegram_id)} · ${new Date(l.created_at).toLocaleString()}</div>
+          <div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">${esc(l.details || "")}</div>
         </div>
       `;
-      box.appendChild(el);
+      box.append(el);
     });
   } catch (e) {
-    box.innerHTML = `<div class="empty">${e.message}</div>`;
+    box.innerHTML = emptyState(e.message);
   }
 }
 
