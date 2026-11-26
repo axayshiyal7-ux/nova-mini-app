@@ -1183,6 +1183,79 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   border-radius: var(--r-md);
   margin-bottom: 16px;
 }
+.ads-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--deep);
+  border: 1px solid var(--line-hot);
+  border-radius: var(--r-md);
+  margin-bottom: 14px;
+}
+.ads-toggle-info .at-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.ads-toggle-info .at-sub {
+  font-size: 11px;
+  color: var(--mute);
+  margin-top: 2px;
+}
+.ads-switch-btn {
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: none;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.ads-switch-btn.is-on {
+  background: linear-gradient(135deg, var(--lime), #059669);
+  color: #032014;
+}
+.ads-switch-btn.is-off {
+  background: linear-gradient(135deg, var(--coral), #b91c1c);
+  color: #fff;
+}
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.search-row .inp {
+  margin-bottom: 0;
+  flex: 1;
+}
+.search-row .btn-sub {
+  width: auto;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+.wd-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.wd-stat-chip {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(0, 102, 255, 0.12);
+  border: 1px solid rgba(0, 102, 255, 0.25);
+  color: var(--acc);
+}
+.wd-stat-chip.warn {
+  background: rgba(255, 61, 94, 0.14);
+  border-color: rgba(255, 61, 94, 0.35);
+  color: var(--coral);
+}
 .admin-tabs-nav {
   display: flex;
   gap: 8px;
@@ -1821,9 +1894,19 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       <div class="sec-sub">Full control center: stats, withdrawals, flagged users, and security logs</div>
     </div>
 
+    <!-- Global Ads ON/OFF Kill Switch -->
+    <div class="ads-toggle-card" id="adsToggleCard">
+      <div class="ads-toggle-info">
+        <div class="at-title">Global Ads Switch: <span id="adsToggleState" style="color:var(--lime);">ON</span></div>
+        <div class="at-sub">Stop all ad rewards instantly if suspicious activity occurs</div>
+      </div>
+      <button class="ads-switch-btn is-on" id="adsToggleBtn" type="button" onclick="toggleGlobalAds()">Turn OFF</button>
+    </div>
+
     <div class="admin-tabs-nav">
       <button class="btn-sub active-tab" id="tabBtn-stats" onclick="adminTab('stats')">Stats</button>
       <button class="btn-sub" id="tabBtn-withdrawals" onclick="adminTab('withdrawals')">Withdrawals <span id="adminWdTabBadge"></span></button>
+      <button class="btn-sub" id="tabBtn-userinfo" onclick="adminTab('userinfo')">User Info</button>
       <button class="btn-sub" id="tabBtn-flagged" onclick="adminTab('flagged')">Flagged</button>
       <button class="btn-sub" id="tabBtn-logs" onclick="adminTab('logs')">Logs</button>
     </div>
@@ -1843,6 +1926,15 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       </div>
       <button class="btn-sub" id="refreshWdBtn" style="margin-bottom:14px;">Refresh Withdrawal Requests</button>
       <div id="wdList"><div class="empty"><span class="spinner"></span> Loading...</div></div>
+    </div>
+
+    <!-- Admin Tab: User Info Search & Ban -->
+    <div id="adminTab-userinfo" class="admin-tab" style="display:none;">
+      <div class="search-row">
+        <input class="inp" id="userSearchInput" placeholder="Search @username or Telegram ID" onkeydown="if(event.key==='Enter') searchUsers()">
+        <button class="btn-sub active-tab" id="userSearchBtn" type="button" onclick="searchUsers()">Search</button>
+      </div>
+      <div id="userSearchResults"><div class="empty">Enter a username or Telegram ID to inspect ads, referrals, and ban status.</div></div>
     </div>
 
     <!-- Admin Tab: Flagged Users -->
@@ -1897,7 +1989,52 @@ const BOT_USERNAME = "NovaAirdropEarn_bot";
 const ADSGRAM_BLOCK_ID = "53039";
 const AD_REWARD_DISPLAY = "100";
 const MIN_WITHDRAW = 10000;
-const tg = window.Telegram?.WebApp;
+
+function getTg() {
+  return window.Telegram?.WebApp || null;
+}
+
+function getInitData() {
+  const tg = getTg();
+  if (tg?.initData) {
+    try { sessionStorage.setItem("nova_tg_init_data", tg.initData); } catch {}
+    return tg.initData;
+  }
+  try {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const fromHash = hashParams.get("tgWebAppData");
+    if (fromHash) {
+      sessionStorage.setItem("nova_tg_init_data", fromHash);
+      return fromHash;
+    }
+    const searchParams = new URLSearchParams(window.location.search);
+    const fromSearch = searchParams.get("tgWebAppData");
+    if (fromSearch) {
+      sessionStorage.setItem("nova_tg_init_data", fromSearch);
+      return fromSearch;
+    }
+    const rawParams = sessionStorage.getItem("__telegram__initParams");
+    if (rawParams) {
+      const parsed = JSON.parse(rawParams);
+      if (parsed?.tgWebAppData) return parsed.tgWebAppData;
+    }
+    return sessionStorage.getItem("nova_tg_init_data") || "";
+  } catch {
+    return "";
+  }
+}
+
+function getTgUser(initDataStr) {
+  const tg = getTg();
+  if (tg?.initDataUnsafe?.user) return tg.initDataUnsafe.user;
+  if (!initDataStr) return null;
+  try {
+    const rawUser = new URLSearchParams(initDataStr).get("user");
+    return rawUser ? JSON.parse(rawUser) : null;
+  } catch {
+    return null;
+  }
+}
 
 let adsCoolingDown = false;
 let adResetTimer = null;
@@ -1905,10 +2042,12 @@ let adResetReloading = false;
 let adController = null;
 let isAdmin = false;
 let currentWdFilter = "pending";
+let globalAdsEnabled = true;
 
 // Telegram Native Haptics
 function haptic(type = "light") {
   try {
+    const tg = getTg();
     if (!tg?.HapticFeedback) return;
     if (type === "success" || type === "error" || type === "warning") {
       tg.HapticFeedback.notificationOccurred(type);
@@ -2011,7 +2150,7 @@ async function api(action, payload = {}) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      initData: tg?.initData || "",
+      initData: getInitData(),
       action,
       payload: { device_id: DEVICE_ID, ...payload }
     })
@@ -2085,24 +2224,32 @@ function copyContract() {
   copyText(document.getElementById("contractTxt").textContent, "Contract copied to clipboard!");
 }
 
-// Connect to Telegram
-async function connect() {
+// Connect to Telegram (with PC/Desktop WebView2 wait & fallback)
+async function connect(attempt = 0) {
   const msg = document.getElementById("connectMsg");
   const retry = document.getElementById("retryBtn");
   retry.style.display = "none";
 
-  if (!tg || !tg.initData) {
-    msg.innerHTML = "Open inside Telegram<br><small style='font-size:11px; color:#ef4444;'>Launch this app via your Telegram Bot menu button.</small>";
+  const tg = getTg();
+  const initData = getInitData();
+
+  if (!initData) {
+    if (attempt < 6) {
+      msg.textContent = "Connecting to Telegram...";
+      setTimeout(() => connect(attempt + 1), 250);
+      return;
+    }
+    msg.innerHTML = "Open inside Telegram<br><small style='font-size:11px; color:#ef4444;'>Launch this app via your Telegram Bot menu button (not a plain URL link).</small>";
     retry.style.display = "inline-block";
     return;
   }
 
   try {
-    tg.ready();
-    tg.expand();
+    tg?.ready();
+    tg?.expand();
   } catch (e) {}
 
-  const u = tg.initDataUnsafe?.user;
+  const u = getTgUser(initData);
   if (u) {
     const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || "User";
     document.getElementById("userName").textContent = fullName;
@@ -2155,10 +2302,14 @@ function renderDash(d) {
   const b = Number(d.user.balance || 0);
   const adCount = Number(d.user.ads_watched_today || 0);
   const resetAt = d.user.ads_reset_at ? Date.parse(d.user.ads_reset_at) : 0;
+  globalAdsEnabled = d.ads_enabled !== false;
   adsCoolingDown = adCount >= 20 && resetAt > Date.now();
 
-  if (isAdmin && typeof d.pending_withdrawals === "number") {
-    updateAdminPendingBadges(d.pending_withdrawals);
+  if (isAdmin) {
+    if (typeof d.pending_withdrawals === "number") {
+      updateAdminPendingBadges(d.pending_withdrawals);
+    }
+    renderAdsToggleState(globalAdsEnabled);
   }
 
   const elBal = document.getElementById("balanceBig");
@@ -2186,6 +2337,18 @@ function renderDash(d) {
   const waitSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
 
   const updateCooldown = () => {
+    if (!globalAdsEnabled) {
+      if (hint) hint.textContent = "Ads are currently paused by admin.";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Ads Paused by Admin</span> <span class="remain" id="adBadge">OFF</span>`;
+      }
+      if (bvBtn) {
+        bvBtn.disabled = true;
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex · Paused</span> <span class="remain" id="adsbitvexBadge">OFF</span>`;
+      }
+      return;
+    }
     const msLeft = resetAt - Date.now();
     if (adCount >= 20 && msLeft > 0) {
       const hours = Math.floor(msLeft / 3600000);
@@ -2384,7 +2547,8 @@ async function loadTasks() {
       claimBtn.onclick = async () => {
         if (done) return;
         haptic("light");
-        if (tg) tg.openTelegramLink(t.link);
+        const tg = getTg();
+        if (tg?.openTelegramLink) tg.openTelegramLink(t.link);
         else window.open(t.link, "_blank");
         claimBtn.textContent = "Verifying...";
         claimBtn.disabled = true;
@@ -2491,430 +2655,4 @@ function renderMining(d) {
     t.textContent = "60:00";
     b.textContent = "Start Mining (60 min)";
     b.disabled = false;
-    b.onclick = startMining;
-  }
-}
-
-async function startMining() {
-  haptic("medium");
-  const b = document.getElementById("mineBtn");
-  b.disabled = true;
-  b.textContent = "Starting...";
-  try {
-    await api("mining_start");
-    toast("60-minute mining started!");
-    loadMining();
-  } catch (e) {
-    toast(e.message, true);
-    loadMining();
-  }
-}
-
-async function collectMining() {
-  haptic("medium");
-  const b = document.getElementById("mineBtn");
-  b.disabled = true;
-  b.textContent = "Loading ad...";
-  try {
-    const rewarded = await showRewardedAd();
-    if (!rewarded) {
-      toast("Ad not completed", true);
-      return loadMining();
-    }
-    const r = await api("mining_collect", { ad_token: "m_" + Date.now() });
-    toast(`+${r.reward} NOVA collected!`);
-    loadMining();
-    loadDash();
-  } catch (e) {
-    toast(e.message, true);
-    loadMining();
-  }
-}
-
-// Withdrawals
-function isTonAddress(addr) {
-  return /^(?:(?:EQ|UQ)[A-Za-z0-9_-]{46}|0:[A-Fa-f0-9]{64})$/.test(addr);
-}
-
-async function loadWithdraw() {
-  try {
-    const d = await api("withdraw_info");
-    const bal = Number(d.balance || 0);
-    document.getElementById("wBalance").textContent = bal.toFixed(4);
-    if (d.wallet) document.getElementById("walletInput").value = d.wallet;
-
-    const pct = Math.min(100, Math.floor((bal / MIN_WITHDRAW) * 100));
-    document.getElementById("wdPct").textContent = `${pct}%`;
-    document.getElementById("wdProgFill").style.width = `${pct}%`;
-
-    const wBtn = document.getElementById("withdrawBtn");
-    if (wBtn) {
-      if (bal < MIN_WITHDRAW) {
-        wBtn.disabled = true;
-        wBtn.textContent = `Need ${(MIN_WITHDRAW - bal).toFixed(0)} more NOVA`;
-      } else {
-        wBtn.disabled = false;
-        wBtn.textContent = "Submit Withdraw Request";
-      }
-    }
-
-    const h = document.getElementById("withdrawHistory");
-    if (!d.history || !d.history.length) {
-      h.innerHTML = emptyState("No withdrawals yet");
-      return;
-    }
-    h.innerHTML = d.history.map(w => `
-      <div class="wd-item">
-        <div class="row">
-          <span class="amount">${Number(w.amount).toFixed(2)} NOVA</span>
-          <span class="wd-badge ${esc(w.status)}">${esc(w.status)}</span>
-        </div>
-        <div class="meta">Wallet: ${esc(w.wallet)}</div>
-        <div class="meta">${new Date(w.created_at).toLocaleString()}</div>
-      </div>
-    `).join("");
-  } catch (e) {
-    toast(e.message, true);
-  }
-}
-
-document.getElementById("saveWalletBtn").onclick = async () => {
-  const w = document.getElementById("walletInput").value.trim();
-  if (!isTonAddress(w)) return toast("Enter a valid TON address (EQ… or UQ…)", true);
-  try {
-    await api("set_wallet", { wallet: w });
-    toast("TON wallet saved!");
-  } catch (e) {
-    toast(e.message, true);
-  }
-};
-
-document.getElementById("withdrawBtn").onclick = async () => {
-  const w = document.getElementById("walletInput").value.trim();
-  if (!isTonAddress(w)) return toast("Please enter and save a valid TON wallet first", true);
-  haptic("medium");
-  const btn = document.getElementById("withdrawBtn");
-  btn.disabled = true;
-  btn.textContent = "Submitting...";
-  try {
-    await api("withdraw_request", { wallet: w });
-    toast("Withdrawal request submitted!");
-    await loadWithdraw();
-    await loadDash();
-  } catch (e) {
-    toast(e.message, true);
-    await loadWithdraw();
-  }
-};
-
-// Referral
-async function loadReferral() {
-  try {
-    const d = await api("referral_info");
-    document.getElementById("refLink").value = d.link || `https://t.me/${BOT_USERNAME}?startapp=ref_${tg?.initDataUnsafe?.user?.id || ""}`;
-    document.getElementById("refCount").textContent = d.count || 0;
-  } catch (e) {
-    toast(e.message, true);
-  }
-}
-
-document.getElementById("copyRefBtn").onclick = () => {
-  const val = document.getElementById("refLink").value;
-  if (val) copyText(val, "Referral link copied!");
-};
-
-// Profile
-async function loadProfile() {
-  const stats = document.getElementById("profileStats");
-  const refList = document.getElementById("referralsList");
-  stats.innerHTML = `<div class="empty"><span class="spinner"></span> Loading profile...</div>`;
-  try {
-    const d = await api("user_profile");
-    const p = d.profile;
-    if (p.flagged) {
-      document.getElementById("flaggedWarning").style.display = "block";
-      document.getElementById("flagReasonText").textContent = p.flag_reason || "Account flagged for review.";
-    } else {
-      document.getElementById("flaggedWarning").style.display = "none";
-    }
-
-    const joinedDate = new Date(p.joined_at).toLocaleDateString();
-    stats.innerHTML = `
-      <div class="stat-cell-grid">
-        <div class="stat-pill"><div class="lbl">Total Earned</div><div class="val acc">${Number(p.total_earned || 0).toFixed(2)}</div></div>
-        <div class="stat-pill"><div class="lbl">Balance</div><div class="val">${Number(p.balance || 0).toFixed(2)}</div></div>
-        <div class="stat-pill"><div class="lbl">Ads Watched</div><div class="val lime">${Number(p.ads_watched_total || 0)}</div></div>
-        <div class="stat-pill"><div class="lbl">Referrals</div><div class="val">${Number(p.referral_count || 0)}</div></div>
-      </div>
-      <div class="stat-row">
-        <div class="ic-glyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-        <div class="info"><div class="lbl">MEMBER SINCE</div><div class="val">${esc(joinedDate)}</div></div>
-      </div>
-      <div class="stat-row">
-        <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h4M14 14h3"/></svg></div>
-        <div class="info"><div class="lbl">TELEGRAM ID</div><div class="val">${esc(p.telegram_id)}</div></div>
-      </div>
-    `;
-
-    if (!d.referrals || !d.referrals.length) {
-      refList.innerHTML = emptyState("No referrals yet. Share your invite link!");
-    } else {
-      refList.innerHTML = d.referrals.map(r => {
-        const name = [r.first_name, r.username ? "@" + r.username : ""].filter(Boolean).join(" ") || "Friend";
-        const watched = Number(r.ads_watched_total || 0);
-        return `
-          <div class="stat-row">
-            <div class="ic-glyph gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0z"/></svg></div>
-            <div class="info">
-              <div class="lbl">${esc(name)}</div>
-              <div class="val">${watched} ads watched ${watched >= 10 ? '· <span style="color:var(--lime);">1,000 NOVA Claimed</span>' : '· (' + (10 - watched) + ' ads left)'}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-  } catch (e) {
-    stats.innerHTML = emptyState(e.message);
-    refList.innerHTML = "";
-  }
-}
-
-// ════ ADMIN PANEL TABS & FUNCTIONS ════
-function adminTab(tab) {
-  if (!isAdmin) { toast("Access Denied: Owner Only", true); return; }
-  haptic("light");
-  document.querySelectorAll(".admin-tab").forEach(t => t.style.display = "none");
-  document.querySelectorAll(".admin-tabs-nav button").forEach(b => b.classList.remove("active-tab"));
-  const target = document.getElementById("adminTab-" + tab);
-  if (target) target.style.display = "block";
-  document.getElementById("tabBtn-" + tab)?.classList.add("active-tab");
-
-  if (tab === "stats") loadAdminStats();
-  if (tab === "withdrawals") loadWithdrawals();
-  if (tab === "flagged") loadFlagged();
-  if (tab === "logs") loadLogs();
-}
-
-function setWdFilter(filter) {
-  haptic("light");
-  currentWdFilter = filter;
-  document.querySelectorAll(".wd-filter-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.filter === filter);
-  });
-  loadWithdrawals();
-}
-
-async function loadAdminStats() {
-  const box = document.getElementById("adminStatsBox");
-  box.innerHTML = `<div class="empty"><span class="spinner"></span> Loading stats...</div>`;
-  try {
-    const d = await api("admin_stats");
-    const s = d.stats;
-    updateAdminPendingBadges(s.pending_withdrawals || 0);
-
-    let chartHtml = "";
-    if (d.daily && d.daily.length) {
-      const maxVal = Math.max(...d.daily.map(x => x.new_users || 0), 1);
-      chartHtml = `<div class="chart-box">`;
-      d.daily.forEach(day => {
-        const h = Math.max(4, ((day.new_users || 0) / maxVal) * 100);
-        const dateLabel = new Date(day.date).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-        chartHtml += `<div class="chart-col" style="height:${h}%"><span class="val">${Number(day.new_users || 0)}</span><span class="lbl">${esc(dateLabel)}</span></div>`;
-      });
-      chartHtml += `</div><div style="font-size:11px; color:var(--mute); text-align:center; margin-bottom:18px;">New registrations · past 7 days</div>`;
-    }
-    box.innerHTML = `
-      ${chartHtml}
-      <div class="stat-cell-grid">
-        <div class="stat-pill"><div class="lbl">Total Users</div><div class="val">${Number(s.total_users)}</div></div>
-        <div class="stat-pill"><div class="lbl">Active 24h</div><div class="val lime">${Number(s.dau)}</div></div>
-        <div class="stat-pill"><div class="lbl">Total Ads</div><div class="val">${Number(s.total_ads)}</div></div>
-        <div class="stat-pill"><div class="lbl">Flagged</div><div class="val coral">${Number(s.flagged_users)}</div></div>
-        <div class="stat-pill"><div class="lbl">Pending WDs</div><div class="val coral">${Number(s.pending_withdrawals)}</div></div>
-        <div class="stat-pill"><div class="lbl">Total Paid</div><div class="val lime">${Number(s.total_paid).toFixed(2)}</div></div>
-      </div>
-      <div class="stat-row">
-        <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
-        <div class="info">
-          <div class="lbl">TOTAL USER BALANCES</div>
-          <div class="val acc">${Number(s.total_balance).toFixed(2)} NOVA</div>
-        </div>
-      </div>
-    `;
-  } catch (e) {
-    box.innerHTML = emptyState(e.message);
-  }
-}
-
-async function loadWithdrawals() {
-  const box = document.getElementById("wdList");
-  box.innerHTML = `<div class="empty"><span class="spinner"></span> Loading withdrawals...</div>`;
-  try {
-    const d = await api("admin_list_withdrawals", { status: currentWdFilter });
-    updateAdminPendingBadges(d.pending_count || 0);
-    const list = d.withdrawals || [];
-    if (!list.length) {
-      box.innerHTML = emptyState(`No ${currentWdFilter === "all" ? "" : currentWdFilter + " "}withdrawal requests`);
-      return;
-    }
-    box.innerHTML = "";
-    list.forEach(w => {
-      const userDisplay = [w.first_name, w.username ? "@" + w.username : ""].filter(Boolean).join(" ");
-      const el = document.createElement("div");
-      el.className = "wd-item";
-      el.innerHTML = `
-        <div class="row">
-          <span class="amount">${Number(w.amount).toFixed(2)} NOVA</span>
-          <span>
-            <span class="wd-badge ${esc(w.status)}">${esc(w.status)}</span>
-            ${w.flagged ? `<span class="wd-badge flagged">FLAGGED</span>` : ""}
-          </span>
-        </div>
-        <div class="meta">ID #${Number(w.id)} · User: ${esc(w.telegram_id)}${userDisplay ? " (" + esc(userDisplay) + ")" : ""}</div>
-        <div class="wd-wallet-row">
-          <span class="wd-wallet-txt">${esc(w.wallet)}</span>
-          <button class="mini-copy-btn" type="button">Copy</button>
-        </div>
-        <div class="meta">${new Date(w.created_at).toLocaleString()}</div>
-        ${w.flag_reason ? `<div class="meta" style="color:var(--coral);">${esc(w.flag_reason)}</div>` : ""}
-      `;
-      el.querySelector(".mini-copy-btn").onclick = () => copyText(w.wallet, "Wallet copied!");
-
-      if (w.status === "pending") {
-        const act = document.createElement("div");
-        act.className = "wd-actions";
-        const btnApprove = document.createElement("button");
-        btnApprove.className = "btn-approve";
-        btnApprove.textContent = "Mark Paid";
-
-        const btnReject = document.createElement("button");
-        btnReject.className = "btn-reject";
-        btnReject.textContent = "Reject & Refund";
-
-        btnApprove.onclick = async () => {
-          btnApprove.disabled = true;
-          btnReject.disabled = true;
-          try {
-            await api("admin_mark_withdrawal", { id: w.id, status: "paid" });
-            toast("Withdrawal marked paid");
-            loadWithdrawals();
-          } catch (e) {
-            toast(e.message, true);
-            btnApprove.disabled = false;
-            btnReject.disabled = false;
-          }
-        };
-
-        btnReject.onclick = async () => {
-          btnApprove.disabled = true;
-          btnReject.disabled = true;
-          try {
-            await api("admin_mark_withdrawal", { id: w.id, status: "rejected" });
-            toast("Withdrawal rejected & balance refunded");
-            loadWithdrawals();
-          } catch (e) {
-            toast(e.message, true);
-            btnApprove.disabled = false;
-            btnReject.disabled = false;
-          }
-        };
-
-        act.append(btnApprove, btnReject);
-        el.append(act);
-      }
-      box.append(el);
-    });
-  } catch (e) {
-    box.innerHTML = emptyState(e.message);
-  }
-}
-document.getElementById("refreshWdBtn").onclick = loadWithdrawals;
-
-async function loadFlagged() {
-  const box = document.getElementById("flaggedList");
-  box.innerHTML = `<div class="empty"><span class="spinner"></span> Loading flagged accounts...</div>`;
-  try {
-    const d = await api("admin_flagged_users");
-    const list = d.flagged || [];
-    if (!list.length) {
-      box.innerHTML = emptyState("No flagged users. Clean!");
-      return;
-    }
-    box.innerHTML = "";
-    list.forEach(u => {
-      const name = [u.first_name, u.username ? "@" + u.username : ""].filter(Boolean).join(" ") || "User";
-      const el = document.createElement("div");
-      el.className = "wd-item";
-      el.innerHTML = `
-        <div class="row">
-          <span class="amount" style="font-size:14px;">${esc(name)}</span>
-          <span class="wd-badge flagged">FLAGGED</span>
-        </div>
-        <div class="meta">Telegram ID: ${esc(u.telegram_id)}</div>
-        <div class="meta">Balance: ${Number(u.balance || 0).toFixed(2)} NOVA</div>
-        <div class="meta">Device: ${esc((u.device_id || "unknown").slice(0, 32))}</div>
-        <div class="meta">IP: ${esc(u.register_ip || "unknown")}</div>
-        <div class="meta" style="color:var(--coral);">${esc(u.flag_reason || "Suspicious device activity")}</div>
-      `;
-      const act = document.createElement("div");
-      act.className = "wd-actions";
-      const unflagBtn = document.createElement("button");
-      unflagBtn.className = "btn-approve";
-      unflagBtn.textContent = "Remove Flag";
-      unflagBtn.onclick = async () => {
-        unflagBtn.disabled = true;
-        try {
-          await api("admin_unflag_user", { telegram_id: u.telegram_id });
-          toast("User flag removed");
-          loadFlagged();
-        } catch (e) {
-          toast(e.message, true);
-          unflagBtn.disabled = false;
-        }
-      };
-      act.append(unflagBtn);
-      el.append(act);
-      box.append(el);
-    });
-  } catch (e) {
-    box.innerHTML = emptyState(e.message);
-  }
-}
-
-async function loadLogs() {
-  const box = document.getElementById("logsList");
-  box.innerHTML = `<div class="empty"><span class="spinner"></span> Loading security logs...</div>`;
-  try {
-    const d = await api("admin_security_logs");
-    const logs = d.logs || [];
-    if (!logs.length) {
-      box.innerHTML = emptyState("No security events recorded");
-      return;
-    }
-    box.innerHTML = "";
-    logs.forEach(l => {
-      const isFlag = l.event_type === "MULTI_ACCOUNT_FLAG" || l.event_type === "WITHDRAW_BLOCKED_FLAGGED";
-      const el = document.createElement("div");
-      el.className = "stat-row";
-      el.innerHTML = `
-        <div class="ic-glyph ${isFlag ? "coral" : "cyan"}"><svg viewBox="0 0 24 24">${isFlag
-          ? '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
-          : '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>'}</svg></div>
-        <div class="info">
-          <div class="lbl">${esc(l.event_type)}</div>
-          <div class="val" style="font-size:12px;">User ${esc(l.telegram_id)} · ${new Date(l.created_at).toLocaleString()}</div>
-          <div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">${esc(l.details || "")}</div>
-        </div>
-      `;
-      box.append(el);
-    });
-  } catch (e) {
-    box.innerHTML = emptyState(e.message);
-  }
-}
-
-// Start connection on load
-connect();
-</script>
-</body>
-</html>
+    b.onclick = start
