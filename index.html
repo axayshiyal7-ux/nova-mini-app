@@ -471,6 +471,30 @@ body::after {
   padding: 3px 10px;
   border-radius: var(--r-pill);
 }
+.earn-cta.is-cooling {
+  background: linear-gradient(135deg, #0b1933 0%, #102347 100%) !important;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  opacity: 0.92;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.14);
+}
+.cd-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: var(--acc);
+  background: rgba(0, 229, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+  animation: cdPulse 1s ease-in-out infinite;
+}
+@keyframes cdPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(0, 229, 255, 0.22); }
+  50% { transform: scale(1.04); box-shadow: 0 0 18px rgba(0, 229, 255, 0.48); }
+}
 
 .earn-meter { margin-top: 14px; }
 .meter-head {
@@ -1578,11 +1602,20 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 
       <div class="earn-meter">
         <div class="meter-head">
-          <span>Ad reward limit (12h cycle)</span>
+          <span>Adsgram limit (3h cycle)</span>
           <span><b id="adsToday">0</b> / 20</span>
         </div>
         <div class="meter-track"><div class="meter-fill" id="progFill"></div></div>
-        <div class="meter-note" id="adsResetHint">Limit resets 12 hours after your 20th ad.</div>
+        <div class="meter-note" id="adsResetHint">Resets 3 hours after your 20th Adsgram ad.</div>
+      </div>
+
+      <div class="earn-meter" style="margin-top:10px;">
+        <div class="meter-head">
+          <span>AdsBitvex limit (3h cycle)</span>
+          <span><b id="bvAdsToday">0</b> / 100</span>
+        </div>
+        <div class="meter-track"><div class="meter-fill" id="bvProgFill" style="background:linear-gradient(90deg, #7c3aed, #00e5ff);"></div></div>
+        <div class="meter-note" id="bvResetHint">Resets 3 hours after your 100th AdsBitvex ad.</div>
       </div>
     </div>
 
@@ -2327,14 +2360,25 @@ async function connect(attempt = 0) {
   }
 }
 
+function formatHMS(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
 // Dashboard Renderer
 function renderDash(d) {
   if (!d || !d.user) return;
   const b = Number(d.user.balance || 0);
   const adCount = Number(d.user.ads_watched_today || 0);
   const resetAt = d.user.ads_reset_at ? Date.parse(d.user.ads_reset_at) : 0;
+  const bvCount = Number(d.user.bv_ads_today || 0);
+  const bvResetAt = d.user.bv_ads_reset_at ? Date.parse(d.user.bv_ads_reset_at) : 0;
   globalAdsEnabled = d.ads_enabled !== false;
   adsCoolingDown = adCount >= 20 && resetAt > Date.now();
+  let bvCoolingDown = bvCount >= 100 && bvResetAt > Date.now();
 
   if (isAdmin) {
     if (typeof d.pending_withdrawals === "number") {
@@ -2347,10 +2391,13 @@ function renderDash(d) {
   if (elBal) elBal.textContent = b.toFixed(2);
   const elAdsToday = document.getElementById("adsToday");
   if (elAdsToday) elAdsToday.textContent = adCount;
-  const elBadge = document.getElementById("adBadge");
-  if (elBadge) elBadge.textContent = Math.max(0, 20 - adCount) + " left";
   const elProg = document.getElementById("progFill");
   if (elProg) elProg.style.width = Math.min(100, (adCount / 20) * 100) + "%";
+
+  const elBvToday = document.getElementById("bvAdsToday");
+  if (elBvToday) elBvToday.textContent = bvCount;
+  const elBvProg = document.getElementById("bvProgFill");
+  if (elBvProg) elBvProg.style.width = Math.min(100, (bvCount / 100) * 100) + "%";
 
   const elEarned = document.getElementById("statEarned");
   if (elEarned) elEarned.textContent = Number(d.user.total_earned || 0).toFixed(2);
@@ -2362,6 +2409,7 @@ function renderDash(d) {
   const btn = document.getElementById("watchBtn");
   const bvBtn = document.getElementById("adsbitvexWatchBtn");
   const hint = document.getElementById("adsResetHint");
+  const bvHint = document.getElementById("bvResetHint");
   clearInterval(adResetTimer);
 
   const playSvg = `<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>`;
@@ -2370,60 +2418,81 @@ function renderDash(d) {
   const updateCooldown = () => {
     if (!globalAdsEnabled) {
       if (hint) hint.textContent = "Ads are currently paused by admin.";
+      if (bvHint) bvHint.textContent = "Ads are currently paused by admin.";
       if (btn) {
         btn.disabled = true;
+        btn.classList.remove("is-cooling");
         btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Ads Paused by Admin</span> <span class="remain" id="adBadge">OFF</span>`;
       }
       if (bvBtn) {
         bvBtn.disabled = true;
+        bvBtn.classList.remove("is-cooling");
         bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex · Paused</span> <span class="remain" id="adsbitvexBadge">OFF</span>`;
       }
       return;
     }
+
+    // ── Adsgram cooldown (20 ads / 3h) ──
     const msLeft = resetAt - Date.now();
     if (adCount >= 20 && msLeft > 0) {
-      const hours = Math.floor(msLeft / 3600000);
-      const minutes = Math.floor((msLeft % 3600000) / 60000);
-      if (hint) hint.textContent = `Limit reached · rewards reset in ${hours}h ${minutes}m.`;
+      const hms = formatHMS(msLeft);
+      if (hint) hint.innerHTML = `Adsgram limit reached · resets in <b style="color:var(--acc);">${hms}</b>`;
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Ad Limit · ${hours}h ${minutes}m</span> <span class="remain" id="adBadge">0 left</span>`;
+        btn.classList.add("is-cooling");
+        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Adsgram Cooldown</span> <span class="cd-pill">${hms}</span>`;
       }
-      if (bvBtn) {
-        bvBtn.disabled = true;
-        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex · Resets in ${hours}h ${minutes}m</span> <span class="remain" id="adsbitvexBadge">0 left</span>`;
-      }
-      return;
-    }
-    if (adCount >= 20) {
-      if (hint) hint.textContent = "Resetting 12-hour limit…";
+    } else if (adCount >= 20) {
+      if (hint) hint.textContent = "Resetting 3-hour limit…";
       if (btn) {
         btn.disabled = true;
+        btn.classList.add("is-cooling");
         btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Refreshing limit…</span>`;
       }
-      if (bvBtn) bvBtn.disabled = true;
-      if (!adResetReloading) {
-        adResetReloading = true;
-        setTimeout(() => loadDash(), 1000);
+      if (!adResetReloading) { adResetReloading = true; setTimeout(() => loadDash(), 1000); }
+    } else {
+      adResetReloading = false;
+      adsCoolingDown = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove("is-cooling");
+        btn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adBadge">${Math.max(0, 20 - adCount)} left</span>`;
       }
-      return;
+      if (hint) hint.textContent = "Resets 3 hours after your 20th Adsgram ad.";
     }
-    adResetReloading = false;
-    adsCoolingDown = false;
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adBadge">${Math.max(0, 20 - adCount)} left</span>`;
+
+    // ── AdsBitvex cooldown (100 ads / 3h) ──
+    const bvMsLeft = bvResetAt - Date.now();
+    if (bvCount >= 100 && bvMsLeft > 0) {
+      const bvHms = formatHMS(bvMsLeft);
+      if (bvHint) bvHint.innerHTML = `AdsBitvex limit reached · resets in <b style="color:var(--acc);">${bvHms}</b>`;
+      if (bvBtn) {
+        bvBtn.disabled = true;
+        bvBtn.classList.add("is-cooling");
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex Cooldown</span> <span class="cd-pill">${bvHms}</span>`;
+      }
+    } else if (bvCount >= 100) {
+      if (bvHint) bvHint.textContent = "Resetting 3-hour limit…";
+      if (bvBtn) {
+        bvBtn.disabled = true;
+        bvBtn.classList.add("is-cooling");
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>Refreshing limit…</span>`;
+      }
+      if (!adResetReloading) { adResetReloading = true; setTimeout(() => loadDash(), 1000); }
+    } else {
+      bvCoolingDown = false;
+      if (bvBtn) {
+        bvBtn.disabled = false;
+        bvBtn.classList.remove("is-cooling");
+        bvBtn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span> <span class="remain" id="adsbitvexBadge">${Math.max(0, 100 - bvCount)} left</span>`;
+      }
+      if (bvHint) bvHint.textContent = "Resets 3 hours after your 100th AdsBitvex ad.";
     }
-    if (bvBtn) {
-      bvBtn.disabled = false;
-      bvBtn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adsbitvexBadge">High CPM</span>`;
-    }
-    if (hint) hint.textContent = "Limit resets 12 hours after your 20th ad.";
   };
 
   updateCooldown();
-  if (adCount >= 20 && resetAt > Date.now()) {
-    adResetTimer = setInterval(updateCooldown, 60000);
+  if ((adCount >= 20 && resetAt > Date.now()) || (bvCount >= 100 && bvResetAt > Date.now())) {
+    adResetTimer = setInterval(updateCooldown, 1000);
   }
 }
 
@@ -2436,10 +2505,10 @@ async function loadDash() {
   }
 }
 
-// Watch Ad Handler (Adsgram)
+// Watch Ad Handler (Adsgram only)
 document.getElementById("watchBtn").onclick = async () => {
   if (adsCoolingDown) {
-    toast("20 ads limit reached for this 12-hour cycle", true);
+    toast("Adsgram limit reached (20/3h cycle)", true);
     return;
   }
   haptic("medium");
@@ -2449,12 +2518,16 @@ document.getElementById("watchBtn").onclick = async () => {
     btn.innerHTML = `<span class="spinner"></span> <span>Loading ad...</span>`;
   }
   try {
-    const networkUsed = await showRewardedAd();
-    if (!networkUsed) {
+    if (!adController) {
+      toast("Adsgram ad not available right now", true);
+      return;
+    }
+    const result = await adController.show();
+    if (!result || result.done !== true) {
       toast("Ad was skipped or not completed", true);
       return;
     }
-    const r = await api("ad_reward", { ad_token: "tkn_" + Date.now(), network: networkUsed });
+    const r = await api("ad_reward", { ad_token: "tkn_" + Date.now(), network: "adsgram" });
     toast(`+${AD_REWARD_DISPLAY} NOVA added!`);
     if (r.referral_bonus_paid) {
       toast("Your referrer was awarded 1,000 NOVA!");
@@ -2468,8 +2541,8 @@ document.getElementById("watchBtn").onclick = async () => {
 
 // Dedicated AdsBitvex Watch Ad Handler
 async function watchAdsBitvex() {
-  if (adsCoolingDown) {
-    toast("20 ads limit reached for this 12-hour cycle", true);
+  if (!globalAdsEnabled) {
+    toast("Ads are currently paused by admin.", true);
     return;
   }
   haptic("medium");
@@ -2479,28 +2552,22 @@ async function watchAdsBitvex() {
     btn.innerHTML = `<span class="spinner"></span> <span>Loading AdsBitvex...</span>`;
   }
   try {
-    let completed = false;
-    if (typeof window.showadsbitvex === "function") {
-      try {
-        await window.showadsbitvex();
-        completed = true;
-      } catch (err) {
-        console.warn("AdsBitvex SDK error:", err);
-      }
-    } else {
-      toast("AdsBitvex ad not available right now", true);
+    // Official AdsBitvex SDK: .then() = ad shown, .catch() = no ads
+    if (typeof window.showadsbitvex !== "function") {
+      toast("AdsBitvex not loaded yet, try again", true);
       return;
     }
-
-    if (!completed) {
-      toast("Ad was skipped or not completed", true);
+    try {
+      await window.showadsbitvex();
+    } catch (err) {
+      toast("No AdsBitvex ads available right now", true);
       return;
     }
 
     const r = await api("ad_reward", { ad_token: "bv_" + Date.now(), network: "adsbitvex" });
-    toast(`+${AD_REWARD_DISPLAY} NOVA added via AdsBitvex!`);
+    toast(`✅ +50 NOVA added via AdsBitvex!`);
     if (r.referral_bonus_paid) {
-      toast("Your referrer was awarded 1,000 NOVA!");
+      toast("🎉 Your referrer was awarded 1,000 NOVA!");
     }
   } catch (e) {
     toast(e.message || "Failed to load AdsBitvex ad", true);
