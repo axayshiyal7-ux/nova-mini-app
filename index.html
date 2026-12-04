@@ -21,33 +21,33 @@
 }
 
 :root {
-  --void: #02050c;
-  --abyss: #040915;
-  --deep: #071224;
-  --crust: #0b1933;
-  --ridge: #102347;
-  --crest: #17305e;
+  --void: #f3f6fc;
+  --abyss: #ffffff;
+  --deep: #ffffff;
+  --crust: #f8fafd;
+  --ridge: #eef3fb;
+  --crest: #e3ecfa;
   --pri: #0066ff;
   --pri-lite: #2b8cff;
-  --pri-hot: #00b4ff;
-  --acc: #00e5ff;
-  --gold: #ffb340;
-  --lime: #00e08a;
-  --coral: #ff3d5e;
-  --purple: #a78bfa;
-  --ink: #eef4ff;
-  --mute: #8298ba;
-  --faint: #4e6485;
-  --line: rgba(0, 102, 255, 0.16);
-  --line-hot: rgba(0, 180, 255, 0.45);
-  --line-soft: rgba(255, 255, 255, 0.06);
+  --pri-hot: #0099ff;
+  --acc: #0077ff;
+  --gold: #f59e0b;
+  --lime: #059669;
+  --coral: #ef4444;
+  --purple: #7c3aed;
+  --ink: #0f172a;
+  --mute: #475569;
+  --faint: #64748b;
+  --line: rgba(15, 23, 42, 0.08);
+  --line-hot: rgba(0, 102, 255, 0.28);
+  --line-soft: rgba(15, 23, 42, 0.06);
   --r-sm: 14px;
   --r-md: 20px;
-  --r-lg: 26px;
-  --r-xl: 32px;
+  --r-lg: 24px;
+  --r-xl: 30px;
   --r-pill: 99px;
-  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.7);
-  --shadow-btn: 0 14px 40px rgba(0, 102, 255, 0.45);
+  --shadow-card: 0 14px 36px rgba(15, 23, 42, 0.07);
+  --shadow-btn: 0 12px 28px rgba(0, 102, 255, 0.28);
   --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -62,21 +62,21 @@ body {
   position: relative;
 }
 
-/* ── COSMIC BACKGROUND CANVAS ── */
+/* ── SOFT LIGHT AMBIENT CANVAS ── */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -3;
   background:
-    radial-gradient(ellipse 110% 65% at 50% -18%, rgba(0, 102, 255, 0.32), transparent 58%),
-    radial-gradient(ellipse 75% 50% at 115% 70%, rgba(0, 229, 255, 0.1), transparent 52%),
-    radial-gradient(ellipse 65% 45% at -15% 90%, rgba(123, 97, 255, 0.08), transparent 50%);
+    radial-gradient(ellipse 100% 60% at 50% -15%, rgba(0, 102, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 110% 70%, rgba(0, 180, 255, 0.08), transparent 55%),
+    radial-gradient(ellipse 65% 45% at -10% 90%, rgba(124, 58, 237, 0.06), transparent 52%);
   animation: nebulaBreath 20s ease-in-out infinite alternate;
 }
 @keyframes nebulaBreath {
-  0% { opacity: 0.82; transform: scale(1) rotate(0deg); }
-  100% { opacity: 1; transform: scale(1.08) rotate(1.5deg); }
+  0% { opacity: 0.85; transform: scale(1) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1.06) rotate(1deg); }
 }
 
 body::after {
@@ -85,11 +85,11 @@ body::after {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  opacity: 0.22;
-  background-image: radial-gradient(rgba(140, 190, 255, 0.75) 0.55px, transparent 0.9px);
-  background-size: 42px 42px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 8%, transparent 92%);
-  mask-image: linear-gradient(to bottom, #000 8%, transparent 92%);
+  opacity: 0.35;
+  background-image: radial-gradient(rgba(0, 102, 255, 0.18) 0.6px, transparent 0.9px);
+  background-size: 38px 38px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 92%);
 }
 
 .shell {
@@ -154,7 +154,7 @@ body::after {
 .connect-box h1 {
   font-size: 30px;
   font-weight: 900;
-  background: linear-gradient(180deg, #fff 30%, var(--acc) 100%);
+  background: linear-gradient(135deg, #0f172a 20%, #0066ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -286,17 +286,17 @@ body::after {
 
 /* ── BALANCE ORB ── */
 .orb {
-  margin: 16px 0 22px;
-  padding: 26px 22px 24px;
+  margin: 14px 0 18px;
+  padding: 24px 20px 22px;
   background:
-    linear-gradient(165deg, rgba(0, 102, 255, 0.16) 0%, rgba(0, 229, 255, 0.05) 48%, transparent 100%),
-    var(--deep);
+    linear-gradient(165deg, rgba(0, 102, 255, 0.06) 0%, rgba(0, 180, 255, 0.03) 48%, #ffffff 100%),
+    #ffffff;
   border: 1px solid var(--line-hot);
   border-radius: var(--r-xl);
   text-align: center;
   position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow-card), 0 0 0 1px rgba(0, 102, 255, 0.08) inset, 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  box-shadow: var(--shadow-card);
 }
 .orb::before {
   content: '';
@@ -305,7 +305,7 @@ body::after {
   left: -42%;
   width: 184%;
   height: 224%;
-  background: conic-gradient(from 210deg, transparent, rgba(0, 102, 255, 0.14), transparent 28%);
+  background: conic-gradient(from 210deg, transparent, rgba(0, 102, 255, 0.07), transparent 28%);
   animation: orbSpin 11s linear infinite;
   z-index: 0;
 }
@@ -326,8 +326,8 @@ body::after {
 .orb-brand-left .nova-thumb {
   width: 26px;
   height: 26px;
-  border: 1px solid rgba(0, 229, 255, 0.45);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+  border: 1px solid rgba(0, 102, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.15);
 }
 .orb-brand-left span {
   font-size: 12px;
@@ -342,9 +342,9 @@ body::after {
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 1.2px;
-  color: var(--acc);
-  background: rgba(0, 229, 255, 0.08);
-  border: 1px solid rgba(0, 229, 255, 0.22);
+  color: var(--lime);
+  background: rgba(5, 150, 105, 0.08);
+  border: 1px solid rgba(5, 150, 105, 0.22);
   padding: 4px 11px;
   border-radius: var(--r-pill);
 }
@@ -358,15 +358,14 @@ body::after {
   margin-bottom: 6px;
 }
 .orb-value {
-  font-size: clamp(48px, 14vw, 64px);
+  font-size: clamp(46px, 13vw, 60px);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -2px;
-  background: linear-gradient(180deg, #fff 28%, var(--acc) 100%);
+  background: linear-gradient(135deg, #0f172a 20%, #0066ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 6px 26px rgba(0, 180, 255, 0.45));
   margin-bottom: 4px;
 }
 .orb-code {
@@ -382,9 +381,9 @@ body::after {
   gap: 7px;
   font-size: 11px;
   font-weight: 700;
-  color: var(--acc);
-  background: rgba(0, 229, 255, 0.07);
-  border: 1px solid rgba(0, 229, 255, 0.2);
+  color: var(--pri);
+  background: rgba(0, 102, 255, 0.07);
+  border: 1px solid rgba(0, 102, 255, 0.18);
   padding: 5px 15px;
   border-radius: var(--r-pill);
 }
@@ -467,33 +466,42 @@ body::after {
 .earn-cta .remain {
   font-size: 11px;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.18);
-  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.22);
+  padding: 4px 11px;
   border-radius: var(--r-pill);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .earn-cta.is-cooling {
-  background: linear-gradient(135deg, #0b1933 0%, #102347 100%) !important;
-  border: 1px solid rgba(0, 229, 255, 0.35);
-  opacity: 0.92;
-  box-shadow: 0 0 24px rgba(0, 229, 255, 0.14);
+  background: linear-gradient(135deg, #ffffff 0%, #eef3fb 100%) !important;
+  color: var(--ink) !important;
+  border: 1.5px solid rgba(0, 102, 255, 0.35);
+  opacity: 1;
+  box-shadow: 0 8px 24px rgba(0, 102, 255, 0.12);
+}
+.earn-cta.is-cooling .play {
+  background: rgba(0, 102, 255, 0.1);
+  color: var(--pri);
 }
 .cd-pill {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.6px;
-  color: var(--acc);
-  background: rgba(0, 229, 255, 0.14);
-  border: 1px solid rgba(0, 229, 255, 0.4);
-  padding: 4px 11px;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0066ff, #0099ff);
+  border: none;
+  padding: 5px 12px;
   border-radius: var(--r-pill);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.35);
   animation: cdPulse 1s ease-in-out infinite;
 }
 @keyframes cdPulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(0, 229, 255, 0.22); }
-  50% { transform: scale(1.04); box-shadow: 0 0 18px rgba(0, 229, 255, 0.48); }
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3); }
+  50% { transform: scale(1.05); box-shadow: 0 6px 20px rgba(0, 102, 255, 0.55); }
 }
 
 .earn-meter { margin-top: 14px; }
@@ -508,8 +516,8 @@ body::after {
 }
 .meter-head b { color: var(--acc); font-weight: 800; }
 .meter-track {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  height: 7px;
+  background: rgba(15, 23, 42, 0.08);
   border-radius: var(--r-pill);
   overflow: hidden;
 }
@@ -917,10 +925,10 @@ body::after {
   display: grid;
   place-items: center;
   border-radius: 28px;
-  color: var(--acc);
-  background: radial-gradient(circle at 35% 25%, rgba(0, 102, 255, 0.35), rgba(4, 8, 18, 0.95) 75%);
-  border: 1px solid rgba(0, 229, 255, 0.4);
-  box-shadow: 0 0 35px rgba(0, 102, 255, 0.3), inset 0 0 20px rgba(0, 229, 255, 0.15);
+  color: var(--pri);
+  background: linear-gradient(145deg, #ffffff, #e8f1ff);
+  border: 1px solid rgba(0, 102, 255, 0.3);
+  box-shadow: 0 12px 30px rgba(0, 102, 255, 0.15), inset 0 0 18px rgba(0, 102, 255, 0.08);
   animation: coreFloat 3.2s ease-in-out infinite;
 }
 .mining-core svg {
@@ -931,17 +939,17 @@ body::after {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.6));
+  filter: drop-shadow(0 2px 6px rgba(0, 102, 255, 0.25));
 }
 .mining-visual.is-mining .mining-ring.r2 { animation-duration: 4s; }
 .mining-visual.is-mining .mining-ring.r3 { animation-duration: 3s; }
 .mining-visual.is-mining .mining-core {
   animation-duration: 1s;
-  box-shadow: 0 0 50px rgba(0, 229, 255, 0.5), inset 0 0 25px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 12px 36px rgba(0, 102, 255, 0.28), inset 0 0 20px rgba(0, 102, 255, 0.15);
 }
 .mining-visual.is-ready .mining-core {
-  color: #fff;
-  box-shadow: 0 0 60px rgba(0, 229, 255, 0.7);
+  color: var(--lime);
+  box-shadow: 0 12px 40px rgba(5, 150, 105, 0.28);
 }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @keyframes coreFloat {
@@ -969,7 +977,7 @@ body::after {
 .my-rank-card .val {
   font-size: 26px;
   font-weight: 900;
-  color: #fff;
+  color: var(--pri);
 }
 .rank-row {
   display: flex;
@@ -1317,7 +1325,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   left: 50%;
   transform: translateX(-50%);
   font-size: 9px;
-  color: #fff;
+  color: var(--ink);
   font-weight: 800;
 }
 .chart-col .lbl {
@@ -1338,10 +1346,11 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   left: 0;
   right: 0;
   z-index: 99;
-  background: rgba(4, 9, 21, 0.94);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.06);
   padding: 7px 6px max(10px, env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-around;
@@ -1596,27 +1605,9 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 
       <button class="earn-cta adsbitvex" id="adsbitvexWatchBtn" onclick="watchAdsBitvex()">
         <span class="play"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg></span>
-        <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +100 NOVA</span>
-        <span class="remain" id="adsbitvexBadge">High CPM</span>
+        <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span>
+        <span class="remain" id="adsbitvexBadge">100 left</span>
       </button>
-
-      <div class="earn-meter">
-        <div class="meter-head">
-          <span>Adsgram limit (3h cycle)</span>
-          <span><b id="adsToday">0</b> / 20</span>
-        </div>
-        <div class="meter-track"><div class="meter-fill" id="progFill"></div></div>
-        <div class="meter-note" id="adsResetHint">Resets 3 hours after your 20th Adsgram ad.</div>
-      </div>
-
-      <div class="earn-meter" style="margin-top:10px;">
-        <div class="meter-head">
-          <span>AdsBitvex limit (3h cycle)</span>
-          <span><b id="bvAdsToday">0</b> / 100</span>
-        </div>
-        <div class="meter-track"><div class="meter-fill" id="bvProgFill" style="background:linear-gradient(90deg, #7c3aed, #00e5ff);"></div></div>
-        <div class="meter-note" id="bvResetHint">Resets 3 hours after your 100th AdsBitvex ad.</div>
-      </div>
     </div>
 
     <!-- Quick Stats Grid -->
@@ -2040,10 +2031,8 @@ window.addEventListener("unhandledrejection", function (ev) {
 const API_URL = "https://ggxcsxwvfntynersipax.supabase.co/functions/v1/nova-api";
 const BOT_USERNAME = "NovaAirdropEarn_bot";
 const ADSGRAM_BLOCK_ID = "53039";
-let MIN_WITHDRAW = 10000;
-
-// Server se aati hai (dashboard response) — fallback defaults
-let CFG = { adsgram_reward: 100, adsgram_limit: 20, adsbitvex_reward: 50, adsbitvex_limit: 100 };
+const AD_REWARD_DISPLAY = "100";
+const MIN_WITHDRAW = 10000;
 
 function getTg() {
   return window.Telegram?.WebApp || null;
@@ -2092,18 +2081,12 @@ function getTgUser(initDataStr) {
 }
 
 let adsCoolingDown = false;
-let bvCoolingDown = false;
 let adResetTimer = null;
 let adResetReloading = false;
-let bvResetReloading = false;
 let adController = null;
-let adBusy = false;
 let isAdmin = false;
 let currentWdFilter = "pending";
 let globalAdsEnabled = true;
-let lastDash = null;
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Telegram Native Haptics
 function haptic(type = "light") {
@@ -2118,7 +2101,7 @@ function haptic(type = "light") {
   } catch {}
 }
 
-// HTML Escaping (XSS protection)
+// HTML Escaping to prevent XSS
 function esc(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -2128,6 +2111,7 @@ function esc(str) {
     .replace(/'/g, "&#39;");
 }
 
+// Copy helper
 async function copyText(text, successMsg = "Copied to clipboard!") {
   haptic("light");
   try {
@@ -2146,11 +2130,12 @@ async function copyText(text, successMsg = "Copied to clipboard!") {
   }
 }
 
+// Empty State SVG helper
 function emptyState(text) {
   return `<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div>${esc(text)}</div>`;
 }
 
-// Device fingerprint
+// Device Fingerprinting
 function getDeviceId() {
   const nav = window.navigator;
   const scr = window.screen;
@@ -2162,14 +2147,15 @@ function getDeviceId() {
   ].join("|");
   let hash = 0;
   for (let i = 0; i < raw.length; i++) {
-    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+    const c = raw.charCodeAt(i);
+    hash = ((hash << 5) - hash) + c;
     hash |= 0;
   }
   return "dev_" + Math.abs(hash).toString(36) + "_" + scr.width + "x" + scr.height;
 }
 const DEVICE_ID = getDeviceId();
 
-// AdsGram init
+// AdsGram Initializer
 window.addEventListener("load", () => {
   if (window.Adsgram) {
     try {
@@ -2180,7 +2166,29 @@ window.addEventListener("load", () => {
   }
 });
 
-// API helper (12s timeout)
+async function showRewardedAd() {
+  if (adController) {
+    try {
+      const result = await adController.show();
+      if (result && result.done === true) return "adsgram";
+    } catch (e) {
+      console.warn("Adsgram skipped or error:", e);
+    }
+  }
+
+  if (typeof window.showadsbitvex === "function") {
+    try {
+      await window.showadsbitvex();
+      return "adsbitvex";
+    } catch (e) {
+      console.warn("AdsBitvex error:", e);
+    }
+  }
+
+  return null;
+}
+
+// API Fetch helper (with 12s timeout so it never hangs)
 async function api(action, payload = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 12000);
@@ -2196,14 +2204,7 @@ async function api(action, payload = {}) {
       })
     });
     const d = await r.json().catch(() => ({ ok: false, error: "Invalid server response" }));
-    if (!d.ok) {
-      const msg = d.error === "Invalid initData"
-        ? "Session expired. Please close and reopen the app from Telegram."
-        : (d.error || "Request failed");
-      const err = new Error(msg);
-      err.retry = d.retry === true;
-      throw err;
-    }
+    if (!d.ok) throw new Error(d.error || "Request failed");
     return d;
   } catch (e) {
     if (e && e.name === "AbortError") throw new Error("Server timeout. Please retry.");
@@ -2213,18 +2214,7 @@ async function api(action, payload = {}) {
   }
 }
 
-// Server kabhi "wait" (retry:true) bolta hai jab ad verify ho raha ho
-async function claimWithRetry(action, payload) {
-  for (let i = 0; i < 5; i++) {
-    try {
-      return await api(action, payload);
-    } catch (e) {
-      if (e.retry && i < 4) { await sleep(2000); continue; }
-      throw e;
-    }
-  }
-}
-
+// Toast Alert
 function toast(m, isErr = false) {
   haptic(isErr ? "error" : "success");
   const t = document.getElementById("toast");
@@ -2234,6 +2224,7 @@ function toast(m, isErr = false) {
   window._tt = setTimeout(() => { t.className = "toast"; }, 2800);
 }
 
+// Update Admin Pending Badges
 function updateAdminPendingBadges(count) {
   const n = Number(count || 0);
   const menuBadge = document.getElementById("adminMenuPending");
@@ -2247,10 +2238,12 @@ function updateAdminPendingBadges(count) {
     dockBadge.textContent = n > 99 ? "99+" : n;
     dockBadge.classList.toggle("hidden", n <= 0);
   }
-  if (tabBadge) tabBadge.textContent = n > 0 ? `(${n})` : "";
+  if (tabBadge) {
+    tabBadge.textContent = n > 0 ? `(${n})` : "";
+  }
 }
 
-// Routing
+// View Routing
 function go(page) {
   if (page === "admin" && !isAdmin) {
     toast("Access Denied: Owner Only", true);
@@ -2285,7 +2278,7 @@ function copyContract() {
   copyText(document.getElementById("contractTxt").textContent, "Contract copied to clipboard!");
 }
 
-// Connect
+// Connect to Telegram (with PC/Desktop WebView2 wait & fallback)
 async function connect(attempt = 0) {
   const msg = document.getElementById("connectMsg");
   const retry = document.getElementById("retryBtn");
@@ -2366,45 +2359,46 @@ function formatHMS(ms) {
   return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-// Dashboard renderer
+// Dashboard Renderer
 function renderDash(d) {
   if (!d || !d.user) return;
-  lastDash = d;
-  if (d.config) CFG = { ...CFG, ...d.config };
-  if (d.min_withdraw) MIN_WITHDRAW = Number(d.min_withdraw);
-
-  const agLimit = CFG.adsgram_limit;
-  const bvLimit = CFG.adsbitvex_limit;
   const b = Number(d.user.balance || 0);
   const adCount = Number(d.user.ads_watched_today || 0);
   const resetAt = d.user.ads_reset_at ? Date.parse(d.user.ads_reset_at) : 0;
   const bvCount = Number(d.user.bv_ads_today || 0);
   const bvResetAt = d.user.bv_ads_reset_at ? Date.parse(d.user.bv_ads_reset_at) : 0;
   globalAdsEnabled = d.ads_enabled !== false;
-  adsCoolingDown = adCount >= agLimit && resetAt > Date.now();
-  bvCoolingDown = bvCount >= bvLimit && bvResetAt > Date.now();
+  adsCoolingDown = adCount >= 20 && resetAt > Date.now();
+  let bvCoolingDown = bvCount >= 100 && bvResetAt > Date.now();
 
   if (isAdmin) {
-    if (typeof d.pending_withdrawals === "number") updateAdminPendingBadges(d.pending_withdrawals);
+    if (typeof d.pending_withdrawals === "number") {
+      updateAdminPendingBadges(d.pending_withdrawals);
+    }
     renderAdsToggleState(globalAdsEnabled);
   }
 
-  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setText("balanceBig", b.toFixed(2));
-  setText("adsToday", adCount);
-  setText("bvAdsToday", bvCount);
-  setText("statEarned", Number(d.user.total_earned || 0).toFixed(2));
-  setText("statAds", d.user.ads_watched_total || 0);
-  setText("statRefs", d.user.referral_count || 0);
+  const elBal = document.getElementById("balanceBig");
+  if (elBal) elBal.textContent = b.toFixed(2);
+  const elAdsToday = document.getElementById("adsToday");
+  if (elAdsToday) elAdsToday.textContent = adCount;
   const elProg = document.getElementById("progFill");
-  if (elProg) elProg.style.width = Math.min(100, (adCount / agLimit) * 100) + "%";
+  if (elProg) elProg.style.width = Math.min(100, (adCount / 20) * 100) + "%";
+
+  const elBvToday = document.getElementById("bvAdsToday");
+  if (elBvToday) elBvToday.textContent = bvCount;
   const elBvProg = document.getElementById("bvProgFill");
-  if (elBvProg) elBvProg.style.width = Math.min(100, (bvCount / bvLimit) * 100) + "%";
+  if (elBvProg) elBvProg.style.width = Math.min(100, (bvCount / 100) * 100) + "%";
+
+  const elEarned = document.getElementById("statEarned");
+  if (elEarned) elEarned.textContent = Number(d.user.total_earned || 0).toFixed(2);
+  const elStatAds = document.getElementById("statAds");
+  if (elStatAds) elStatAds.textContent = d.user.ads_watched_total || adCount;
+  const elStatRefs = document.getElementById("statRefs");
+  if (elStatRefs) elStatRefs.textContent = d.user.referral_count || 0;
 
   const btn = document.getElementById("watchBtn");
   const bvBtn = document.getElementById("adsbitvexWatchBtn");
-  const hint = document.getElementById("adsResetHint");
-  const bvHint = document.getElementById("bvResetHint");
   clearInterval(adResetTimer);
 
   const playSvg = `<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>`;
@@ -2412,162 +2406,156 @@ function renderDash(d) {
 
   const updateCooldown = () => {
     if (!globalAdsEnabled) {
-      if (hint) hint.textContent = "Ads are currently paused by admin.";
-      if (bvHint) bvHint.textContent = "Ads are currently paused by admin.";
       if (btn) {
         btn.disabled = true;
         btn.classList.remove("is-cooling");
-        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Ads Paused by Admin</span> <span class="remain">OFF</span>`;
+        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Ads Paused by Admin</span> <span class="remain" id="adBadge">OFF</span>`;
       }
       if (bvBtn) {
         bvBtn.disabled = true;
         bvBtn.classList.remove("is-cooling");
-        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex · Paused</span> <span class="remain">OFF</span>`;
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex · Paused</span> <span class="remain" id="adsbitvexBadge">OFF</span>`;
       }
       return;
     }
 
-    // Adsgram
+    // ── Adsgram cooldown (20 ads / 3h) ──
     const msLeft = resetAt - Date.now();
-    if (adCount >= agLimit && msLeft > 0) {
+    if (adCount >= 20 && msLeft > 0) {
       const hms = formatHMS(msLeft);
-      if (hint) hint.innerHTML = `Adsgram limit reached · resets in <b style="color:var(--acc);">${hms}</b>`;
       if (btn) {
         btn.disabled = true;
         btn.classList.add("is-cooling");
-        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Adsgram Cooldown</span> <span class="cd-pill">${hms}</span>`;
+        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="cd-pill">${hms}</span>`;
       }
-    } else if (adCount >= agLimit) {
-      if (hint) hint.textContent = "Resetting 3-hour limit…";
+    } else if (adCount >= 20) {
       if (btn) {
         btn.disabled = true;
         btn.classList.add("is-cooling");
-        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Refreshing limit…</span>`;
+        btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Watch Ad (Adsgram)</span> <span class="cd-pill">0:00:00</span>`;
       }
-      if (!adResetReloading) { adResetReloading = true; setTimeout(() => { adResetReloading = false; loadDash(); }, 1500); }
+      if (!adResetReloading) { adResetReloading = true; setTimeout(() => loadDash(), 1000); }
     } else {
+      adResetReloading = false;
       adsCoolingDown = false;
       if (btn) {
-        btn.disabled = adBusy;
+        btn.disabled = false;
         btn.classList.remove("is-cooling");
-        btn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +${CFG.adsgram_reward} NOVA</span> <span class="remain">${Math.max(0, agLimit - adCount)} left</span>`;
+        btn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (Adsgram) &nbsp;·&nbsp; +${AD_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adBadge">${Math.max(0, 20 - adCount)} left</span>`;
       }
-      if (hint) hint.textContent = `Resets 3 hours after your ${agLimit}th Adsgram ad.`;
     }
 
-    // AdsBitvex
+    // ── AdsBitvex cooldown (100 ads / 3h) ──
     const bvMsLeft = bvResetAt - Date.now();
-    if (bvCount >= bvLimit && bvMsLeft > 0) {
+    if (bvCount >= 100 && bvMsLeft > 0) {
       const bvHms = formatHMS(bvMsLeft);
-      if (bvHint) bvHint.innerHTML = `AdsBitvex limit reached · resets in <b style="color:var(--acc);">${bvHms}</b>`;
       if (bvBtn) {
         bvBtn.disabled = true;
         bvBtn.classList.add("is-cooling");
-        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>AdsBitvex Cooldown</span> <span class="cd-pill">${bvHms}</span>`;
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span> <span class="cd-pill">${bvHms}</span>`;
       }
-    } else if (bvCount >= bvLimit) {
-      if (bvHint) bvHint.textContent = "Resetting 3-hour limit…";
+    } else if (bvCount >= 100) {
       if (bvBtn) {
         bvBtn.disabled = true;
         bvBtn.classList.add("is-cooling");
-        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>Refreshing limit…</span>`;
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>Watch Ad (AdsBitvex)</span> <span class="cd-pill">0:00:00</span>`;
       }
-      if (!bvResetReloading) { bvResetReloading = true; setTimeout(() => { bvResetReloading = false; loadDash(); }, 1500); }
+      if (!adResetReloading) { adResetReloading = true; setTimeout(() => loadDash(), 1000); }
     } else {
       bvCoolingDown = false;
       if (bvBtn) {
-        bvBtn.disabled = adBusy;
+        bvBtn.disabled = false;
         bvBtn.classList.remove("is-cooling");
-        bvBtn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +${CFG.adsbitvex_reward} NOVA</span> <span class="remain">${Math.max(0, bvLimit - bvCount)} left</span>`;
+        bvBtn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span> <span class="remain" id="adsbitvexBadge">${Math.max(0, 100 - bvCount)} left</span>`;
       }
-      if (bvHint) bvHint.textContent = `Resets 3 hours after your ${bvLimit}th AdsBitvex ad.`;
     }
   };
 
   updateCooldown();
-  if ((adCount >= agLimit && resetAt > Date.now()) || (bvCount >= bvLimit && bvResetAt > Date.now())) {
+  if ((adCount >= 20 && resetAt > Date.now()) || (bvCount >= 100 && bvResetAt > Date.now())) {
     adResetTimer = setInterval(updateCooldown, 1000);
   }
 }
 
 async function loadDash() {
   try {
-    renderDash(await api("dashboard"));
+    const d = await api("dashboard");
+    renderDash(d);
   } catch (e) {
     console.error("Dashboard error:", e);
-    if (lastDash) renderDash(lastDash); // buttons ko stuck "Loading..." me mat chhodo
   }
 }
 
-// ── Rewarded ad flow: server token -> show ad -> claim ──
-async function runAd(network, purpose) {
-  const s = await api("ad_start", { network, purpose });
-
-  if (network === "adsgram") {
-    if (!adController) {
-      const err = new Error("Adsgram ad not available right now");
-      err.unavailable = true;
-      throw err;
-    }
-    let r;
-    try {
-      r = await adController.show();
-    } catch (e) {
-      const err = new Error(e?.description || "Adsgram ad not available right now");
-      err.unavailable = true;
-      throw err;
-    }
-    if (!r || r.done !== true) {
-      const err = new Error("Ad was skipped or not completed");
-      err.skipped = true;
-      throw err;
-    }
-  } else {
-    if (typeof window.showadsbitvex !== "function") {
-      const err = new Error("AdsBitvex not loaded yet, try again");
-      err.unavailable = true;
-      throw err;
-    }
-    try {
-      await window.showadsbitvex();
-    } catch {
-      const err = new Error("No AdsBitvex ads available right now");
-      err.unavailable = true;
-      throw err;
-    }
+// Watch Ad Handler (Adsgram only)
+document.getElementById("watchBtn").onclick = async () => {
+  if (adsCoolingDown) {
+    toast("Adsgram limit reached (20/3h cycle)", true);
+    return;
   }
-  return s.token;
-}
-
-async function watchAd(network) {
-  if (adBusy) return;
-  if (!globalAdsEnabled) return toast("Ads are currently paused by admin.", true);
-  if (network === "adsgram" && adsCoolingDown) return toast(`Adsgram limit reached (${CFG.adsgram_limit}/3h cycle)`, true);
-  if (network === "adsbitvex" && bvCoolingDown) return toast(`AdsBitvex limit reached (${CFG.adsbitvex_limit}/3h cycle)`, true);
-
-  adBusy = true;
   haptic("medium");
-  const btn = document.getElementById(network === "adsgram" ? "watchBtn" : "adsbitvexWatchBtn");
+  const btn = document.getElementById("watchBtn");
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = `<span class="spinner"></span> <span>Loading ad...</span>`;
   }
   try {
-    const token = await runAd(network, "reward");
-    const r = await claimWithRetry("ad_reward", { network, ad_token: token });
-    toast(r.referral_bonus_paid
-      ? `+${r.reward} NOVA added! Your referrer got 1,000 NOVA 🎉`
-      : `+${r.reward} NOVA added!`);
+    if (!adController) {
+      toast("Adsgram ad not available right now", true);
+      return;
+    }
+    const result = await adController.show();
+    if (!result || result.done !== true) {
+      toast("Ad was skipped or not completed", true);
+      return;
+    }
+    const r = await api("ad_reward", { ad_token: "tkn_" + Date.now(), network: "adsgram" });
+    toast(`+${AD_REWARD_DISPLAY} NOVA added!`);
+    if (r.referral_bonus_paid) {
+      toast("Your referrer was awarded 1,000 NOVA!");
+    }
   } catch (e) {
     toast(e.message || "Ad currently unavailable", true);
   } finally {
-    adBusy = false;
+    await loadDash();
+  }
+};
+
+// Dedicated AdsBitvex Watch Ad Handler
+async function watchAdsBitvex() {
+  if (!globalAdsEnabled) {
+    toast("Ads are currently paused by admin.", true);
+    return;
+  }
+  haptic("medium");
+  const btn = document.getElementById("adsbitvexWatchBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> <span>Loading AdsBitvex...</span>`;
+  }
+  try {
+    // Official AdsBitvex SDK: .then() = ad shown, .catch() = no ads
+    if (typeof window.showadsbitvex !== "function") {
+      toast("AdsBitvex not loaded yet, try again", true);
+      return;
+    }
+    try {
+      await window.showadsbitvex();
+    } catch (err) {
+      toast("No AdsBitvex ads available right now", true);
+      return;
+    }
+
+    const r = await api("ad_reward", { ad_token: "bv_" + Date.now(), network: "adsbitvex" });
+    toast(`✅ +50 NOVA added via AdsBitvex!`);
+    if (r.referral_bonus_paid) {
+      toast("🎉 Your referrer was awarded 1,000 NOVA!");
+    }
+  } catch (e) {
+    toast(e.message || "Failed to load AdsBitvex ad", true);
+  } finally {
     await loadDash();
   }
 }
-
-document.getElementById("watchBtn").onclick = () => watchAd("adsgram");
-function watchAdsBitvex() { return watchAd("adsbitvex"); }
 
 // Leaderboard
 async function loadLeaderboard() {
@@ -2636,10 +2624,10 @@ async function loadTasks() {
 
       const claimBtn = row.querySelector(".task-btn");
       claimBtn.onclick = async () => {
-        if (done || claimBtn.disabled) return;
+        if (done) return;
         haptic("light");
         const tg = getTg();
-        if (tg?.openTelegramLink && /^https:\/\/t\.me\//i.test(t.link)) tg.openTelegramLink(t.link);
+        if (tg?.openTelegramLink) tg.openTelegramLink(t.link);
         else window.open(t.link, "_blank");
         claimBtn.textContent = "Verifying...";
         claimBtn.disabled = true;
@@ -2677,7 +2665,7 @@ async function loadTasks() {
   }
 }
 
-// Admin: publish task
+// Admin: Publish Task
 document.getElementById("addTaskBtn").onclick = async () => {
   const title = document.getElementById("taskTitle").value.trim();
   const link = document.getElementById("taskLink").value.trim();
@@ -2689,10 +2677,8 @@ document.getElementById("addTaskBtn").onclick = async () => {
   btn.disabled = true;
   btn.textContent = "Publishing...";
   try {
-    const r = await api("task_create", { title, link, reward });
-    toast(r.verifiable === false
-      ? "Task published (link auto-verify nahi ho sakta)"
-      : "Task published! (bot ko channel me admin banao)");
+    await api("task_create", { title, link, reward });
+    toast("Task published!");
     document.getElementById("taskTitle").value = "";
     document.getElementById("taskLink").value = "";
     document.getElementById("taskReward").value = "50";
@@ -2728,7 +2714,7 @@ function renderMining(d) {
   if (d.canCollect) {
     s.textContent = "Ready to collect";
     t.textContent = "00:00";
-    b.textContent = `Collect ${d.reward || 250} NOVA`;
+    b.textContent = "Collect 250 NOVA";
     b.disabled = false;
     b.onclick = collectMining;
   } else if (!d.canStart && d.remaining > 0) {
@@ -2737,7 +2723,7 @@ function renderMining(d) {
     b.disabled = true;
     let left = d.remaining;
     const tick = () => {
-      if (left <= 0) { clearInterval(mTimer); loadMining(); return; }
+      if (left <= 0) { loadMining(); return; }
       t.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
       left--;
     };
@@ -2760,43 +2746,30 @@ async function startMining() {
   try {
     await api("mining_start");
     toast("60-minute mining started!");
+    loadMining();
   } catch (e) {
     toast(e.message, true);
+    loadMining();
   }
-  loadMining();
 }
 
 async function collectMining() {
-  if (adBusy) return;
-  adBusy = true;
   haptic("medium");
   const b = document.getElementById("mineBtn");
   b.disabled = true;
   b.textContent = "Loading ad...";
   try {
-    // Adsgram pehle; sirf tab AdsBitvex jab Adsgram available na ho (skip karne par nahi)
-    const networks = adController ? ["adsgram", "adsbitvex"] : ["adsbitvex"];
-    let token = null, lastErr = null;
-    for (const n of networks) {
-      try {
-        token = await runAd(n, "mining");
-        break;
-      } catch (e) {
-        lastErr = e;
-        if (!e.unavailable) break;
-      }
+    const rewarded = await showRewardedAd();
+    if (!rewarded) {
+      toast("Ad not completed", true);
+      return loadMining();
     }
-    if (!token) {
-      toast(lastErr?.message || "Ad not completed", true);
-      return;
-    }
-    const r = await claimWithRetry("mining_collect", { ad_token: token });
+    const r = await api("mining_collect", { ad_token: "m_" + Date.now() });
     toast(`+${r.reward} NOVA collected!`);
+    loadMining();
     loadDash();
   } catch (e) {
     toast(e.message, true);
-  } finally {
-    adBusy = false;
     loadMining();
   }
 }
@@ -2809,7 +2782,6 @@ function isTonAddress(addr) {
 async function loadWithdraw() {
   try {
     const d = await api("withdraw_info");
-    if (d.min_withdraw) MIN_WITHDRAW = Number(d.min_withdraw);
     const bal = Number(d.balance || 0);
     document.getElementById("wBalance").textContent = bal.toFixed(4);
     if (d.wallet) document.getElementById("walletInput").value = d.wallet;
@@ -2822,7 +2794,7 @@ async function loadWithdraw() {
     if (wBtn) {
       if (bal < MIN_WITHDRAW) {
         wBtn.disabled = true;
-        wBtn.textContent = `Need ${Math.ceil(MIN_WITHDRAW - bal)} more NOVA`;
+        wBtn.textContent = `Need ${(MIN_WITHDRAW - bal).toFixed(0)} more NOVA`;
       } else {
         wBtn.disabled = false;
         wBtn.textContent = "Submit Withdraw Request";
@@ -2841,7 +2813,7 @@ async function loadWithdraw() {
           <span class="wd-badge ${esc(w.status)}">${esc(w.status)}</span>
         </div>
         <div class="meta">Wallet: ${esc(w.wallet)}</div>
-        <div class="meta">${esc(new Date(w.created_at).toLocaleString())}</div>
+        <div class="meta">${new Date(w.created_at).toLocaleString()}</div>
       </div>
     `).join("");
   } catch (e) {
@@ -2862,7 +2834,7 @@ document.getElementById("saveWalletBtn").onclick = async () => {
 
 document.getElementById("withdrawBtn").onclick = async () => {
   const w = document.getElementById("walletInput").value.trim();
-  if (!isTonAddress(w)) return toast("Please enter a valid TON wallet first", true);
+  if (!isTonAddress(w)) return toast("Please enter and save a valid TON wallet first", true);
   haptic("medium");
   const btn = document.getElementById("withdrawBtn");
   btn.disabled = true;
@@ -2870,11 +2842,12 @@ document.getElementById("withdrawBtn").onclick = async () => {
   try {
     await api("withdraw_request", { wallet: w });
     toast("Withdrawal request submitted!");
+    await loadWithdraw();
+    await loadDash();
   } catch (e) {
     toast(e.message, true);
+    await loadWithdraw();
   }
-  await loadWithdraw();
-  await loadDash();
 };
 
 // Referral
@@ -2950,7 +2923,7 @@ async function loadProfile() {
   }
 }
 
-// ════ ADMIN ════
+// ════ ADMIN PANEL TABS & FUNCTIONS ════
 function renderAdsToggleState(enabled) {
   globalAdsEnabled = Boolean(enabled);
   const st = document.getElementById("adsToggleState");
@@ -3026,7 +2999,7 @@ async function searchUsers() {
             ${u.banned ? `<span class="wd-badge rejected">BANNED</span>` : u.flagged ? `<span class="wd-badge flagged">FLAGGED</span>` : `<span class="wd-badge paid">ACTIVE</span>`}
           </span>
         </div>
-        <div class="meta">Telegram ID: <b>${esc(u.telegram_id)}</b> · Joined: ${esc(new Date(u.created_at).toLocaleDateString())}</div>
+        <div class="meta">Telegram ID: <b>${esc(u.telegram_id)}</b> · Joined: ${new Date(u.created_at).toLocaleDateString()}</div>
         <div class="wd-stats-row">
           <span class="wd-stat-chip ${zeroAds ? "warn" : ""}">Ads Watched: ${Number(u.ads_watched_total || 0)}</span>
           <span class="wd-stat-chip ${zeroRefs ? "warn" : ""}">Referrals: ${Number(u.referral_count || 0)}</span>
@@ -3153,7 +3126,7 @@ async function loadWithdrawals() {
           <span class="wd-wallet-txt">${esc(w.wallet)}</span>
           <button class="mini-copy-btn" type="button">Copy</button>
         </div>
-        <div class="meta">${esc(new Date(w.created_at).toLocaleString())}</div>
+        <div class="meta">${new Date(w.created_at).toLocaleString()}</div>
         ${w.flag_reason ? `<div class="meta" style="color:var(--coral);">${esc(w.flag_reason)}</div>` : ""}
       `;
       el.querySelector(".mini-copy-btn").onclick = () => copyText(w.wallet, "Wallet copied!");
@@ -3164,17 +3137,17 @@ async function loadWithdrawals() {
         const btnApprove = document.createElement("button");
         btnApprove.className = "btn-approve";
         btnApprove.textContent = "Mark Paid";
+
         const btnReject = document.createElement("button");
         btnReject.className = "btn-reject";
         btnReject.textContent = "Reject & Refund";
 
-        const mark = async (status, okMsg) => {
-          if (status === "paid" && !confirm(`Confirm: ${Number(w.amount).toFixed(2)} NOVA wallet par bhej diye?`)) return;
+        btnApprove.onclick = async () => {
           btnApprove.disabled = true;
           btnReject.disabled = true;
           try {
-            await api("admin_mark_withdrawal", { id: w.id, status });
-            toast(okMsg);
+            await api("admin_mark_withdrawal", { id: w.id, status: "paid" });
+            toast("Withdrawal marked paid");
             loadWithdrawals();
           } catch (e) {
             toast(e.message, true);
@@ -3182,8 +3155,20 @@ async function loadWithdrawals() {
             btnReject.disabled = false;
           }
         };
-        btnApprove.onclick = () => mark("paid", "Withdrawal marked paid");
-        btnReject.onclick = () => mark("rejected", "Withdrawal rejected & balance refunded");
+
+        btnReject.onclick = async () => {
+          btnApprove.disabled = true;
+          btnReject.disabled = true;
+          try {
+            await api("admin_mark_withdrawal", { id: w.id, status: "rejected" });
+            toast("Withdrawal rejected & balance refunded");
+            loadWithdrawals();
+          } catch (e) {
+            toast(e.message, true);
+            btnApprove.disabled = false;
+            btnReject.disabled = false;
+          }
+        };
 
         act.append(btnApprove, btnReject);
         el.append(act);
@@ -3259,7 +3244,7 @@ async function loadLogs() {
     }
     box.innerHTML = "";
     logs.forEach(l => {
-      const isFlag = l.event_type === "MULTI_ACCOUNT_FLAG" || l.event_type === "WITHDRAW_BLOCKED_FLAGGED" || l.event_type === "TASK_VERIFY_ERROR";
+      const isFlag = l.event_type === "MULTI_ACCOUNT_FLAG" || l.event_type === "WITHDRAW_BLOCKED_FLAGGED";
       const el = document.createElement("div");
       el.className = "stat-row";
       el.innerHTML = `
@@ -3268,7 +3253,7 @@ async function loadLogs() {
           : '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>'}</svg></div>
         <div class="info">
           <div class="lbl">${esc(l.event_type)}</div>
-          <div class="val" style="font-size:12px;">User ${esc(l.telegram_id)} · ${esc(new Date(l.created_at).toLocaleString())}</div>
+          <div class="val" style="font-size:12px;">User ${esc(l.telegram_id)} · ${new Date(l.created_at).toLocaleString()}</div>
           <div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">${esc(l.details || "")}</div>
         </div>
       `;
@@ -3279,13 +3264,12 @@ async function loadLogs() {
   }
 }
 
-// Start
+// Start connection on load
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => connect(0));
 } else {
   connect(0);
 }
-
 </script>
 </body>
 </html>
