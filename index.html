@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>NOVA · Earn</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <script src="https://sdk.adsbitvex.com/functions/v1/ad-script?appid=000471" async></script>
 <style>
@@ -1875,6 +1876,19 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     <div class="sec-head" style="margin:20px 0 10px;">
       <div class="sec-title" style="font-size:15px;">TON Wallet Address</div>
     </div>
+    <div id="tonConnectBox" style="margin-bottom:12px;">
+      <button class="earn-cta" id="tonConnectBtn" type="button" style="background:linear-gradient(135deg,#0098EA,#0077CC); color:#fff; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:8px;">
+        <span>💎</span><span>Connect TON Wallet</span>
+      </button>
+      <div id="tonConnectedRow" style="display:none; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:14px; background:rgba(0,152,234,.08); border:1px solid rgba(0,152,234,.25); margin-bottom:8px;">
+        <div style="min-width:0;">
+          <div style="font-size:11px; font-weight:700; color:#0088CC; text-transform:uppercase; letter-spacing:.4px;">TON Connect Active</div>
+          <div id="tonConnectedAddr" style="font-size:13px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+        </div>
+        <button class="btn-sub" id="tonDisconnectBtn" type="button" style="width:auto; padding:6px 12px; margin:0; font-size:12px; flex-shrink:0;">Disconnect</button>
+      </div>
+      <div style="text-align:center; font-size:11px; color:var(--muted); margin:6px 0;">or enter address manually</div>
+    </div>
     <input class="inp" id="walletInput" placeholder="Enter TON address (EQ… or UQ…)" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button class="btn-sub" id="saveWalletBtn" style="margin-bottom:12px;">Save Wallet Address</button>
     <button class="earn-cta" id="withdrawBtn">Submit Withdraw Request</button>
@@ -1906,6 +1920,11 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       <div class="sec-title" style="font-size:15px;">Your Referrals</div>
     </div>
     <div id="referralsList"><div class="empty"><span class="spinner"></span> Loading referrals...</div></div>
+
+    <div class="sec-head" style="margin:24px 0 10px;">
+      <div class="sec-title" style="font-size:15px;">Transaction History</div>
+    </div>
+    <div id="txHistoryList"><div class="empty"><span class="spinner"></span> Loading history...</div></div>
   </div>
 
   <!-- ════ 9. ADMIN PANEL VIEW ════ -->
@@ -1927,6 +1946,15 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       <button class="ads-switch-btn is-on" id="adsToggleBtn" type="button" onclick="toggleGlobalAds()">Turn OFF</button>
     </div>
 
+    <!-- Maintenance Mode Switch -->
+    <div class="ads-toggle-card" id="maintToggleCard">
+      <div class="ads-toggle-info">
+        <div class="at-title">Maintenance Mode: <span id="maintToggleState" style="color:var(--lime);">OFF</span></div>
+        <div class="at-sub">Pause app access for users during updates</div>
+      </div>
+      <button class="ads-switch-btn is-on" id="maintToggleBtn" type="button" onclick="toggleMaintenanceMode()">Turn ON</button>
+    </div>
+
     <div class="admin-tabs-nav">
       <button class="btn-sub active-tab" id="tabBtn-stats" onclick="adminTab('stats')">Stats</button>
       <button class="btn-sub" id="tabBtn-withdrawals" onclick="adminTab('withdrawals')">Withdrawals <span id="adminWdTabBadge"></span></button>
@@ -1938,6 +1966,18 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     <!-- Admin Tab: Stats -->
     <div id="adminTab-stats" class="admin-tab">
       <div id="adminStatsBox"><div class="empty"><span class="spinner"></span> Loading admin stats...</div></div>
+      <div class="admin-card" style="margin-top:14px;">
+        <div class="sec-title" style="font-size:15px; margin-bottom:12px; color:var(--pri);">Reward &amp; Withdraw Settings</div>
+        <div style="font-size:11px; color:var(--mute); margin-bottom:4px;">Adsgram Reward (NOVA)</div>
+        <input class="inp" id="cfgAdReward" type="number" min="1" value="100">
+        <div style="font-size:11px; color:var(--mute); margin-bottom:4px;">AdsBitvex Reward (NOVA)</div>
+        <input class="inp" id="cfgBvReward" type="number" min="1" value="50">
+        <div style="font-size:11px; color:var(--mute); margin-bottom:4px;">Mining Reward (NOVA)</div>
+        <input class="inp" id="cfgMineReward" type="number" min="1" value="250">
+        <div style="font-size:11px; color:var(--mute); margin-bottom:4px;">Minimum Withdraw (NOVA)</div>
+        <input class="inp" id="cfgMinWd" type="number" min="100" value="10000">
+        <button class="btn-sub active-tab" id="saveCfgBtn" type="button" onclick="saveAdminSettings()">Save Reward Settings</button>
+      </div>
     </div>
 
     <!-- Admin Tab: Withdrawals -->
@@ -2031,8 +2071,21 @@ window.addEventListener("unhandledrejection", function (ev) {
 const API_URL = "https://ggxcsxwvfntynersipax.supabase.co/functions/v1/nova-api";
 const BOT_USERNAME = "NovaAirdropEarn_bot";
 const ADSGRAM_BLOCK_ID = "53039";
-const AD_REWARD_DISPLAY = "100";
-const MIN_WITHDRAW = 10000;
+let AD_REWARD_DISPLAY = "100";
+let BV_REWARD_DISPLAY = "50";
+let MINING_REWARD_DISPLAY = "250";
+let MIN_WITHDRAW = 10000;
+let maintenanceMode = false;
+const appCache = {};
+
+async function cachedApi(action, ttlMs = 20000) {
+  const now = Date.now();
+  const entry = appCache[action];
+  if (entry && (now - entry.ts) < ttlMs) return entry.data;
+  const data = await api(action);
+  appCache[action] = { ts: now, data };
+  return data;
+}
 
 function getTg() {
   return window.Telegram?.WebApp || null;
@@ -2328,6 +2381,13 @@ async function connect(attempt = 0) {
     document.getElementById("mainApp").style.display = "block";
 
     isAdmin = Boolean(d.is_admin);
+    if (d.maintenance_mode && !isAdmin) {
+      document.getElementById("connectBox").style.display = "flex";
+      document.getElementById("mainApp").style.display = "none";
+      msg.innerHTML = "Under Maintenance<br><small style='color:var(--mute);font-size:12px;'>NOVA Earn is upgrading. Please check back in a few minutes.</small>";
+      retry.style.display = "inline-block";
+      return;
+    }
     if (isAdmin) {
       document.body.classList.add("is-owner-admin");
       document.getElementById("adminNav")?.classList.remove("hidden");
@@ -2368,6 +2428,11 @@ function renderDash(d) {
   const bvCount = Number(d.user.bv_ads_today || 0);
   const bvResetAt = d.user.bv_ads_reset_at ? Date.parse(d.user.bv_ads_reset_at) : 0;
   globalAdsEnabled = d.ads_enabled !== false;
+  maintenanceMode = Boolean(d.maintenance_mode);
+  if (d.ad_reward) AD_REWARD_DISPLAY = String(d.ad_reward);
+  if (d.bv_reward) BV_REWARD_DISPLAY = String(d.bv_reward);
+  if (d.mining_reward) MINING_REWARD_DISPLAY = String(d.mining_reward);
+  if (d.min_withdraw) MIN_WITHDRAW = Number(d.min_withdraw);
   adsCoolingDown = adCount >= 20 && resetAt > Date.now();
   let bvCoolingDown = bvCount >= 100 && bvResetAt > Date.now();
 
@@ -2376,6 +2441,7 @@ function renderDash(d) {
       updateAdminPendingBadges(d.pending_withdrawals);
     }
     renderAdsToggleState(globalAdsEnabled);
+    renderMaintToggleState(maintenanceMode);
   }
 
   const elBal = document.getElementById("balanceBig");
@@ -2452,7 +2518,7 @@ function renderDash(d) {
       if (bvBtn) {
         bvBtn.disabled = true;
         bvBtn.classList.add("is-cooling");
-        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span> <span class="cd-pill">${bvHms}</span>`;
+        bvBtn.innerHTML = `<span class="play">${waitSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +${BV_REWARD_DISPLAY} NOVA</span> <span class="cd-pill">${bvHms}</span>`;
       }
     } else if (bvCount >= 100) {
       if (bvBtn) {
@@ -2466,7 +2532,7 @@ function renderDash(d) {
       if (bvBtn) {
         bvBtn.disabled = false;
         bvBtn.classList.remove("is-cooling");
-        bvBtn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span> <span class="remain" id="adsbitvexBadge">${Math.max(0, 100 - bvCount)} left</span>`;
+        bvBtn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +${BV_REWARD_DISPLAY} NOVA</span> <span class="remain" id="adsbitvexBadge">${Math.max(0, 100 - bvCount)} left</span>`;
       }
     }
   };
@@ -2486,7 +2552,7 @@ async function loadDash() {
   }
 }
 
-// Watch Ad Handler (Adsgram only)
+// Watch Ad Handler (Adsgram with server-side session proof)
 document.getElementById("watchBtn").onclick = async () => {
   if (adsCoolingDown) {
     toast("Adsgram limit reached (20/3h cycle)", true);
@@ -2503,13 +2569,14 @@ document.getElementById("watchBtn").onclick = async () => {
       toast("Adsgram ad not available right now", true);
       return;
     }
+    const sess = await api("ad_session_start", { network: "adsgram", purpose: "ad" });
     const result = await adController.show();
     if (!result || result.done !== true) {
       toast("Ad was skipped or not completed", true);
       return;
     }
-    const r = await api("ad_reward", { ad_token: "tkn_" + Date.now(), network: "adsgram" });
-    toast(`+${AD_REWARD_DISPLAY} NOVA added!`);
+    const r = await api("ad_reward", { session_token: sess.session_token, network: "adsgram" });
+    toast(`+${r.reward} NOVA added!`);
     if (r.referral_bonus_paid) {
       toast("Your referrer was awarded 1,000 NOVA!");
     }
@@ -2520,7 +2587,7 @@ document.getElementById("watchBtn").onclick = async () => {
   }
 };
 
-// Dedicated AdsBitvex Watch Ad Handler
+// Dedicated AdsBitvex Watch Ad Handler (with server-side session proof)
 async function watchAdsBitvex() {
   if (!globalAdsEnabled) {
     toast("Ads are currently paused by admin.", true);
@@ -2533,11 +2600,11 @@ async function watchAdsBitvex() {
     btn.innerHTML = `<span class="spinner"></span> <span>Loading AdsBitvex...</span>`;
   }
   try {
-    // Official AdsBitvex SDK: .then() = ad shown, .catch() = no ads
     if (typeof window.showadsbitvex !== "function") {
       toast("AdsBitvex not loaded yet, try again", true);
       return;
     }
+    const sess = await api("ad_session_start", { network: "adsbitvex", purpose: "ad" });
     try {
       await window.showadsbitvex();
     } catch (err) {
@@ -2545,10 +2612,10 @@ async function watchAdsBitvex() {
       return;
     }
 
-    const r = await api("ad_reward", { ad_token: "bv_" + Date.now(), network: "adsbitvex" });
-    toast(`✅ +50 NOVA added via AdsBitvex!`);
+    const r = await api("ad_reward", { session_token: sess.session_token, network: "adsbitvex" });
+    toast(`+${r.reward} NOVA added via AdsBitvex!`);
     if (r.referral_bonus_paid) {
-      toast("🎉 Your referrer was awarded 1,000 NOVA!");
+      toast("Your referrer was awarded 1,000 NOVA!");
     }
   } catch (e) {
     toast(e.message || "Failed to load AdsBitvex ad", true);
@@ -2557,12 +2624,12 @@ async function watchAdsBitvex() {
   }
 }
 
-// Leaderboard
+// Leaderboard (cached 20s)
 async function loadLeaderboard() {
   const list = document.getElementById("leaderboardList");
   list.innerHTML = `<div class="empty"><span class="spinner"></span> Loading leaderboard...</div>`;
   try {
-    const d = await api("top_earners");
+    const d = await cachedApi("top_earners", 20000);
     document.getElementById("myRankVal").textContent = d.my_rank > 0 ? `#${d.my_rank}` : "Unranked";
     if (!d.top || !d.top.length) {
       list.innerHTML = emptyState("No rankings recorded yet");
@@ -2759,12 +2826,13 @@ async function collectMining() {
   b.disabled = true;
   b.textContent = "Loading ad...";
   try {
+    const sess = await api("ad_session_start", { network: "adsgram", purpose: "mining" });
     const rewarded = await showRewardedAd();
     if (!rewarded) {
       toast("Ad not completed", true);
       return loadMining();
     }
-    const r = await api("mining_collect", { ad_token: "m_" + Date.now() });
+    const r = await api("mining_collect", { session_token: sess.session_token });
     toast(`+${r.reward} NOVA collected!`);
     loadMining();
     loadDash();
@@ -2867,13 +2935,14 @@ document.getElementById("copyRefBtn").onclick = () => {
   if (val) copyText(val, "Referral link copied!");
 };
 
-// Profile
+// Profile & Transaction History
 async function loadProfile() {
   const stats = document.getElementById("profileStats");
   const refList = document.getElementById("referralsList");
+  const txList = document.getElementById("txHistoryList");
   stats.innerHTML = `<div class="empty"><span class="spinner"></span> Loading profile...</div>`;
   try {
-    const d = await api("user_profile");
+    const [d, txData] = await Promise.all([api("user_profile"), api("transactions_list")]);
     const p = d.profile;
     if (p.flagged) {
       document.getElementById("flaggedWarning").style.display = "block";
@@ -2917,9 +2986,32 @@ async function loadProfile() {
         `;
       }).join("");
     }
+
+    const txs = txData?.transactions || [];
+    if (txList) {
+      if (!txs.length) {
+        txList.innerHTML = emptyState("No transactions recorded yet");
+      } else {
+        txList.innerHTML = txs.map(t => {
+          const isNeg = Number(t.amount) < 0;
+          const sign = isNeg ? "" : "+";
+          return `
+            <div class="stat-row">
+              <div class="ic-glyph ${isNeg ? "coral" : "lime"}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+              <div class="info">
+                <div class="lbl">${esc(String(t.type || "").toUpperCase())} · ${new Date(t.created_at).toLocaleString()}</div>
+                <div class="val">${esc(t.description || t.type)}</div>
+              </div>
+              <div class="rank-amt" style="color:${isNeg ? "var(--coral)" : "var(--lime)"};">${sign}${Number(t.amount).toFixed(0)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
   } catch (e) {
     stats.innerHTML = emptyState(e.message);
     refList.innerHTML = "";
+    if (txList) txList.innerHTML = "";
   }
 }
 
@@ -2951,6 +3043,62 @@ async function toggleGlobalAds() {
     toast(e.message, true);
   } finally {
     if (btn) btn.disabled = false;
+  }
+}
+
+function renderMaintToggleState(enabled) {
+  maintenanceMode = Boolean(enabled);
+  const st = document.getElementById("maintToggleState");
+  const btn = document.getElementById("maintToggleBtn");
+  if (st) {
+    st.textContent = maintenanceMode ? "ON (LOCKED)" : "OFF";
+    st.style.color = maintenanceMode ? "var(--coral)" : "var(--lime)";
+  }
+  if (btn) {
+    btn.className = "ads-switch-btn " + (maintenanceMode ? "is-off" : "is-on");
+    btn.textContent = maintenanceMode ? "Turn OFF" : "Turn ON";
+  }
+}
+
+async function toggleMaintenanceMode() {
+  if (!isAdmin) return;
+  const btn = document.getElementById("maintToggleBtn");
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api("admin_toggle_maintenance", { enabled: !maintenanceMode });
+    renderMaintToggleState(d.maintenance_mode);
+    toast(d.maintenance_mode ? "Maintenance Mode ENABLED" : "Maintenance Mode DISABLED");
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function saveAdminSettings() {
+  if (!isAdmin) return;
+  const btn = document.getElementById("saveCfgBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+  try {
+    const payload = {
+      ad_reward: Number(document.getElementById("cfgAdReward").value || 100),
+      bv_reward: Number(document.getElementById("cfgBvReward").value || 50),
+      mining_reward: Number(document.getElementById("cfgMineReward").value || 250),
+      min_withdraw: Number(document.getElementById("cfgMinWd").value || 10000),
+    };
+    const d = await api("admin_update_settings", payload);
+    if (d.config) {
+      AD_REWARD_DISPLAY = String(d.config.ad_reward);
+      BV_REWARD_DISPLAY = String(d.config.bv_reward);
+      MINING_REWARD_DISPLAY = String(d.config.mining_reward);
+      MIN_WITHDRAW = Number(d.config.min_withdraw);
+    }
+    toast("Reward & Withdraw settings saved!");
+    loadDash();
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Save Reward Settings"; }
   }
 }
 
@@ -3054,6 +3202,13 @@ async function loadAdminStats() {
     const d = await api("admin_stats");
     const s = d.stats;
     if (typeof d.ads_enabled === "boolean") renderAdsToggleState(d.ads_enabled);
+    if (typeof d.maintenance_mode === "boolean") renderMaintToggleState(d.maintenance_mode);
+    if (d.config) {
+      const a = document.getElementById("cfgAdReward"); if (a) a.value = d.config.ad_reward;
+      const b = document.getElementById("cfgBvReward"); if (b) b.value = d.config.bv_reward;
+      const m = document.getElementById("cfgMineReward"); if (m) m.value = d.config.mining_reward;
+      const w = document.getElementById("cfgMinWd"); if (w) w.value = d.config.min_withdraw;
+    }
     updateAdminPendingBadges(s.pending_withdrawals || 0);
 
     let chartHtml = "";
@@ -3264,11 +3419,99 @@ async function loadLogs() {
   }
 }
 
+let tonConnectUI = null;
+let lastTonConnectedAddr = "";
+
+function updateTonConnectUI(addr) {
+  const btn = document.getElementById("tonConnectBtn");
+  const row = document.getElementById("tonConnectedRow");
+  const addrEl = document.getElementById("tonConnectedAddr");
+  if (!btn || !row || !addrEl) return;
+  if (addr) {
+    btn.style.display = "none";
+    row.style.display = "flex";
+    addrEl.textContent = addr.slice(0, 8) + "…" + addr.slice(-6);
+    const inp = document.getElementById("walletInput");
+    if (inp) inp.value = addr;
+  } else {
+    btn.style.display = "flex";
+    row.style.display = "none";
+    addrEl.textContent = "";
+  }
+}
+
+function initTonConnect() {
+  if (tonConnectUI || !window.TON_CONNECT_UI) return;
+  try {
+    const manifestUrl = new URL("tonconnect-manifest.json", window.location.href).href;
+    tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+      manifestUrl,
+      actionsConfiguration: {
+        twaReturnUrl: "https://t.me/NovaAirdropEarn_bot",
+      },
+    });
+    tonConnectUI.onStatusChange(async (wallet) => {
+      if (wallet && wallet.account && wallet.account.address) {
+        let friendly = wallet.account.address;
+        try {
+          if (typeof window.TON_CONNECT_UI.toUserFriendlyAddress === "function") {
+            friendly = window.TON_CONNECT_UI.toUserFriendlyAddress(wallet.account.address);
+          }
+        } catch {}
+        updateTonConnectUI(friendly);
+        if (friendly !== lastTonConnectedAddr) {
+          lastTonConnectedAddr = friendly;
+          if (state && state.user && state.user.wallet !== friendly) {
+            try {
+              await api("set_wallet", { wallet: friendly });
+              if (state.user) state.user.wallet = friendly;
+              toast("TON Wallet connected & saved!");
+            } catch (e) {
+              toast(e.message || "Connected, tap Save Wallet", true);
+            }
+          }
+        }
+      } else {
+        lastTonConnectedAddr = "";
+        updateTonConnectUI("");
+      }
+    });
+  } catch (e) {
+    console.warn("TON Connect init skipped:", e);
+  }
+}
+
+document.getElementById("tonConnectBtn").onclick = async () => {
+  initTonConnect();
+  if (!tonConnectUI) return toast("TON Connect is still loading, try again", true);
+  haptic("light");
+  try {
+    await tonConnectUI.openModal();
+  } catch (e) {
+    toast("Could not open TON Connect", true);
+  }
+};
+
+document.getElementById("tonDisconnectBtn").onclick = async () => {
+  if (!tonConnectUI) return;
+  try {
+    await tonConnectUI.disconnect();
+    updateTonConnectUI("");
+    toast("TON Wallet disconnected");
+  } catch (e) {
+    toast("Disconnect failed", true);
+  }
+};
+
 // Start connection on load
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => connect(0));
-} else {
+function bootApp() {
+  initTonConnect();
   connect(0);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp);
+} else {
+  bootApp();
 }
 </script>
 </body>
