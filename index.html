@@ -1972,6 +1972,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       <button class="btn-sub" id="tabBtn-withdrawals" onclick="adminTab('withdrawals')">Withdrawals <span id="adminWdTabBadge"></span></button>
       <button class="btn-sub" id="tabBtn-userinfo" onclick="adminTab('userinfo')">User Info</button>
       <button class="btn-sub" id="tabBtn-flagged" onclick="adminTab('flagged')">Flagged</button>
+      <button class="btn-sub" id="tabBtn-alerts" onclick="adminTab('alerts')">Alerts</button>
       <button class="btn-sub" id="tabBtn-logs" onclick="adminTab('logs')">Logs</button>
     </div>
 
@@ -1988,6 +1989,8 @@ body.is-owner-admin #page-admin.active { display: block !important; }
         <input class="inp" id="cfgMineReward" type="number" min="1" value="250">
         <div style="font-size:11px; color:var(--mute); margin-bottom:4px;">Minimum Withdraw (NOVA)</div>
         <input class="inp" id="cfgMinWd" type="number" min="100" value="10000">
+        <div style="font-size:11px; color:var(--mute); margin-bottom:4px;">TADS Reward (NOVA per TADS ad)</div>
+        <input class="inp" id="cfgTadsReward" type="number" min="1" value="50">
         <button class="btn-sub active-tab" id="saveCfgBtn" type="button" onclick="saveAdminSettings()">Save Reward Settings</button>
       </div>
     </div>
@@ -2016,6 +2019,21 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     <!-- Admin Tab: Flagged Users -->
     <div id="adminTab-flagged" class="admin-tab" style="display:none;">
       <div id="flaggedList"><div class="empty"><span class="spinner"></span> Loading...</div></div>
+    </div>
+
+    <!-- Admin Tab: Security Alerts -->
+    <div id="adminTab-alerts" class="admin-tab" style="display:none;">
+      <div class="admin-card" style="margin-bottom:14px;">
+        <div class="sec-title" style="font-size:15px; margin-bottom:6px; color:var(--pri);">Security Alerts</div>
+        <div style="font-size:11px; color:var(--mute); margin-bottom:10px;">Fake calls, tampered app code, wrong TADS key and other suspicious activity. The serious ones also reach you on Telegram.</div>
+        <div class="wd-filter-bar">
+          <button class="wd-filter-btn active" data-hours="24" onclick="setAlertHours(24)">Last 24h</button>
+          <button class="wd-filter-btn" data-hours="168" onclick="setAlertHours(168)">Last 7 days</button>
+        </div>
+        <button class="btn-sub" type="button" onclick="loadAlerts()">Refresh Alerts</button>
+      </div>
+      <div id="alertsSummary"></div>
+      <div id="alertsList"><div class="empty"><span class="spinner"></span> Loading...</div></div>
     </div>
 
     <!-- Admin Tab: Security Logs -->
@@ -3259,6 +3277,11 @@ async function saveAdminSettings() {
       MINING_REWARD_DISPLAY = String(d.config.mining_reward);
       MIN_WITHDRAW = Number(d.config.min_withdraw);
     }
+    const tadsVal = Number(document.getElementById("cfgTadsReward")?.value || 0);
+    if (tadsVal >= 1) {
+      const t = await api("admin_update_tads_reward", { tads_reward: tadsVal });
+      TADS_REWARD_DISPLAY = String(t.tads_reward);
+    }
     toast("Reward & Withdraw settings saved!");
     loadDash();
   } catch (e) {
@@ -3281,6 +3304,7 @@ function adminTab(tab) {
   if (tab === "withdrawals") loadWithdrawals();
   if (tab === "flagged") loadFlagged();
   if (tab === "logs") loadLogs();
+  if (tab === "alerts") loadAlerts();
 }
 
 async function searchUsers() {
@@ -3374,6 +3398,7 @@ async function loadAdminStats() {
       const b = document.getElementById("cfgBvReward"); if (b) b.value = d.config.bv_reward;
       const m = document.getElementById("cfgMineReward"); if (m) m.value = d.config.mining_reward;
       const w = document.getElementById("cfgMinWd"); if (w) w.value = d.config.min_withdraw;
+      const t = document.getElementById("cfgTadsReward"); if (t && d.tads_reward) t.value = d.tads_reward;
     }
     updateAdminPendingBadges(s.pending_withdrawals || 0);
 
@@ -3575,6 +3600,100 @@ async function loadLogs() {
         <div class="info">
           <div class="lbl">${esc(l.event_type)}</div>
           <div class="val" style="font-size:12px;">User ${esc(l.telegram_id)} · ${new Date(l.created_at).toLocaleString()}</div>
+          <div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">${esc(l.details || "")}</div>
+        </div>
+      `;
+      box.append(el);
+    });
+  } catch (e) {
+    box.innerHTML = emptyState(e.message);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Security Alerts (Admin > Alerts)
+// ═══════════════════════════════════════════════════════════════
+let alertHours = 24;
+const ALERT_INFO = {
+  TADS_BAD_KEY: { title: "Fake TADS call", sev: "high", text: "The TADS reward link was called without the correct secret key." },
+  TADS_LIMIT_BYPASS: { title: "TADS limit bypassed", sev: "high", text: "A TADS ad finished beyond the 50 per 3h limit. The app code may be tampered." },
+  ADMIN_ACTION_DENIED: { title: "Admin command by normal user", sev: "high", text: "A normal user tried to run an admin command (browser console or modified code)." },
+  FAKE_OR_DUP_AD_ATTEMPT: { title: "Fake or repeated ad claim", sev: "high", text: "An ad reward was claimed with a fake, already used or expired proof." },
+  FAKE_MINING_AD_ATTEMPT: { title: "Fake mining ad proof", sev: "high", text: "A mining reward was claimed with a fake or used ad proof." },
+  TELEGRAM_WEBHOOK_BAD_SECRET: { title: "Fake bot update", sev: "high", text: "A fake message was sent to the bot webhook." },
+  INVALID_INITDATA: { title: "Call without Telegram login", sev: "mid", text: "Request without valid Telegram data (a script, or a session older than 24h)." },
+  UNKNOWN_ACTION: { title: "Unknown command", sev: "mid", text: "A command the app does not have was sent (probing)." },
+  MULTI_ACCOUNT_FLAG: { title: "Multi-account", sev: "mid", text: "Same device or IP as another account." },
+  WITHDRAW_BLOCKED_FLAGGED: { title: "Flagged withdraw blocked", sev: "mid", text: "A flagged account tried to withdraw." }
+};
+const ALERT_WARN_ICON = '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>';
+
+function setAlertHours(h) {
+  alertHours = Number(h) === 168 ? 168 : 24;
+  loadAlerts();
+}
+
+async function loadAlerts() {
+  const sum = document.getElementById("alertsSummary");
+  const box = document.getElementById("alertsList");
+  if (!sum || !box) return;
+  document.querySelectorAll("#adminTab-alerts .wd-filter-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.hours) === alertHours);
+  });
+  sum.innerHTML = "";
+  box.innerHTML = `<div class="empty"><span class="spinner"></span> Loading security alerts...</div>`;
+  try {
+    const d = await api("admin_security_alerts", { hours: alertHours });
+    const span = alertHours === 168 ? "last 7 days" : "last 24 hours";
+    if (!d.total) {
+      box.innerHTML = emptyState(`No suspicious activity in the ${span}`);
+      return;
+    }
+
+    // Summary: how many of each kind
+    (d.by_type || []).forEach(t => {
+      const info = ALERT_INFO[t.event_type] || { title: t.event_type, sev: "mid", text: "" };
+      const el = document.createElement("div");
+      el.className = "stat-row";
+      el.innerHTML = `
+        <div class="ic-glyph ${info.sev === "high" ? "coral" : "cyan"}"><svg viewBox="0 0 24 24">${ALERT_WARN_ICON}</svg></div>
+        <div class="info">
+          <div class="lbl">${esc(info.title)}</div>
+          <div class="val">${esc(t.count)} in the ${esc(span)}</div>
+          <div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">${esc(info.text)}</div>
+        </div>
+      `;
+      sum.append(el);
+    });
+
+    // Most active users / IPs
+    const users = (d.top_users || []).map(u => `User ${esc(u.telegram_id)} (${esc(u.count)})`).join(" · ");
+    const ips = (d.top_ips || []).map(i => `${esc(i.ip)} (${esc(i.count)})`).join(" · ");
+    if (users || ips) {
+      const el = document.createElement("div");
+      el.className = "stat-row";
+      el.innerHTML = `
+        <div class="ic-glyph cyan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg></div>
+        <div class="info">
+          <div class="lbl">Most active</div>
+          ${users ? `<div class="val" style="font-size:12px;">${users}</div>` : ""}
+          ${ips ? `<div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">IPs: ${ips}</div>` : ""}
+        </div>
+      `;
+      sum.append(el);
+    }
+
+    // Latest events
+    box.innerHTML = `<div class="lbl" style="margin:14px 0 8px;">Latest events</div>`;
+    (d.alerts || []).forEach(l => {
+      const info = ALERT_INFO[l.event_type] || { title: l.event_type, sev: "mid" };
+      const el = document.createElement("div");
+      el.className = "stat-row";
+      el.innerHTML = `
+        <div class="ic-glyph ${info.sev === "high" ? "coral" : "cyan"}"><svg viewBox="0 0 24 24">${ALERT_WARN_ICON}</svg></div>
+        <div class="info">
+          <div class="lbl">${esc(info.title)}</div>
+          <div class="val" style="font-size:12px;">${l.telegram_id ? "User " + esc(l.telegram_id) + " · " : ""}${l.ip ? esc(l.ip) + " · " : ""}${new Date(l.created_at).toLocaleString()}</div>
           <div class="lbl" style="text-transform:none; letter-spacing:0; margin-top:4px;">${esc(l.details || "")}</div>
         </div>
       `;
