@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>NOVA · Earn</title>
+<script src="https://w.tads.me/widget.js" data-app="app_vRVrz96a8dXoJov0"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
@@ -423,6 +424,11 @@ body::after {
   margin-top: 10px;
   background: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);
   box-shadow: 0 12px 32px rgba(109, 40, 217, 0.4), 0 2px 0 rgba(255, 255, 255, 0.16) inset;
+}
+.earn-cta.tads {
+  margin-top: 10px;
+  background: linear-gradient(135deg, #059669 0%, #0ea5e9 100%);
+  box-shadow: 0 12px 32px rgba(5, 150, 105, 0.38), 0 2px 0 rgba(255, 255, 255, 0.16) inset;
 }
 .earn-cta::after {
   content: '';
@@ -1609,6 +1615,12 @@ body.is-owner-admin #page-admin.active { display: block !important; }
         <span>Watch Ad (AdsBitvex) &nbsp;·&nbsp; +50 NOVA</span>
         <span class="remain" id="adsbitvexBadge">100 left</span>
       </button>
+
+      <button class="earn-cta tads" id="tadsWatchBtn" onclick="watchTads()">
+        <span class="play"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg></span>
+        <span>Watch Ad (TADS) &nbsp;·&nbsp; +50 NOVA</span>
+        <span class="remain" id="tadsBadge">50 left</span>
+      </button>
     </div>
 
     <!-- Quick Stats Grid -->
@@ -2074,6 +2086,9 @@ const ADSGRAM_BLOCK_ID = "53039";
 let AD_REWARD_DISPLAY = "100";
 let BV_REWARD_DISPLAY = "50";
 let MINING_REWARD_DISPLAY = "250";
+const TADS_WIDGET_ID = "PASTE_YOUR_TADS_WIDGET_ID_HERE"; // TADS dashboard > your widget > Widget ID
+const TADS_AD_LIMIT = 50;        // must match TADS_AD_LIMIT in nova-api (50 ads per 3h cycle)
+let TADS_REWARD_DISPLAY = "50";
 let MIN_WITHDRAW = 10000;
 let maintenanceMode = false;
 const appCache = {};
@@ -2422,6 +2437,7 @@ function formatHMS(ms) {
 // Dashboard Renderer
 function renderDash(d) {
   if (!d || !d.user) return;
+  tadsOnDash(d);
   const b = Number(d.user.balance || 0);
   const adCount = Number(d.user.ads_watched_today || 0);
   const resetAt = d.user.ads_reset_at ? Date.parse(d.user.ads_reset_at) : 0;
@@ -2620,6 +2636,156 @@ async function watchAdsBitvex() {
   } catch (e) {
     toast(e.message || "Failed to load AdsBitvex ad", true);
   } finally {
+    await loadDash();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TADS fullscreen ad (50 ads / 3h). The reward is paid by the server
+// when TADS confirms the view (webhook), so the app only shows the ad
+// and then waits for the balance to update.
+// ═══════════════════════════════════════════════════════════════
+let tadsController = null;
+let tadsBusy = false;
+let tadsNoAds = false;
+let tadsCoolingDown = false;
+let tadsReloading = false;
+let tadsTimer = null;
+let tadsLastBalance = 0;
+let tadsLastTotal = 0;
+
+function tadsConfigured() {
+  return Boolean(TADS_WIDGET_ID) && !/^PASTE/i.test(TADS_WIDGET_ID);
+}
+
+function initTads() {
+  if (tadsController || !tadsConfigured()) return;
+  if (!window.tads || typeof window.tads.init !== "function") return;
+  try {
+    tadsController = window.tads.init({
+      id: TADS_WIDGET_ID,
+      widgetId: TADS_WIDGET_ID,
+      type: "fullscreen",
+      debug: false,
+      onShowReward: () => {},
+      onAdsNotFound: () => { tadsNoAds = true; }
+    });
+  } catch (e) {
+    console.error("TADS init error:", e);
+  }
+}
+window.addEventListener("load", initTads);
+
+// Called from renderDash() on every dashboard refresh
+function tadsOnDash(d) {
+  const u = d.user;
+  tadsLastBalance = Number(u.balance || 0);
+  tadsLastTotal = Number(u.ads_watched_total || 0);
+  if (d.tads_reward) TADS_REWARD_DISPLAY = String(d.tads_reward);
+
+  const count = Number(u.tads_ads_today || 0);
+  const resetAt = u.tads_ads_reset_at ? Date.parse(u.tads_ads_reset_at) : 0;
+  const adsOn = d.ads_enabled !== false;
+  const btn = document.getElementById("tadsWatchBtn");
+  clearInterval(tadsTimer);
+  if (!btn) return;
+
+  if (!tadsConfigured()) {          // widget id not pasted yet: keep the button hidden
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "";
+
+  const playSvg = `<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>`;
+  const waitSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
+
+  const paint = () => {
+    if (tadsBusy) return;
+    if (!adsOn) {
+      tadsCoolingDown = false;
+      btn.disabled = true;
+      btn.classList.remove("is-cooling");
+      btn.innerHTML = `<span class="play">${waitSvg}</span> <span>TADS · Paused</span> <span class="remain" id="tadsBadge">OFF</span>`;
+      return;
+    }
+    const msLeft = resetAt - Date.now();
+    if (count >= TADS_AD_LIMIT) {
+      tadsCoolingDown = true;
+      btn.disabled = true;
+      btn.classList.add("is-cooling");
+      const hms = msLeft > 0 ? formatHMS(msLeft) : "0:00:00";
+      btn.innerHTML = `<span class="play">${waitSvg}</span> <span>Watch Ad (TADS) &nbsp;·&nbsp; +${TADS_REWARD_DISPLAY} NOVA</span> <span class="cd-pill">${hms}</span>`;
+      if (msLeft <= 0 && !tadsReloading) { tadsReloading = true; setTimeout(() => loadDash(), 1000); }
+    } else {
+      tadsReloading = false;
+      tadsCoolingDown = false;
+      btn.disabled = false;
+      btn.classList.remove("is-cooling");
+      btn.innerHTML = `<span class="play">${playSvg}</span> <span>Watch Ad (TADS) &nbsp;·&nbsp; +${TADS_REWARD_DISPLAY} NOVA</span> <span class="remain" id="tadsBadge">${Math.max(0, TADS_AD_LIMIT - count)} left</span>`;
+    }
+  };
+
+  paint();
+  if (adsOn && count >= TADS_AD_LIMIT && resetAt > Date.now()) tadsTimer = setInterval(paint, 1000);
+}
+
+async function watchTads() {
+  if (tadsBusy) return;
+  if (!globalAdsEnabled) {
+    toast("Ads are currently paused by admin.", true);
+    return;
+  }
+  if (tadsCoolingDown) {
+    toast(`TADS limit reached (${TADS_AD_LIMIT}/3h cycle)`, true);
+    return;
+  }
+  haptic("medium");
+  initTads();
+  if (!tadsController) {
+    toast("TADS ad not available right now", true);
+    return;
+  }
+
+  const btn = document.getElementById("tadsWatchBtn");
+  const beforeBalance = tadsLastBalance;
+  const beforeTotal = tadsLastTotal;
+  tadsBusy = true;
+  tadsNoAds = false;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> <span>Loading TADS...</span>`;
+  }
+  try {
+    try {
+      await tadsController.showAd();
+    } catch (err) {
+      const m = String((err && err.message) || err || "");
+      toast(/too many/i.test(m) ? "Please wait a little before the next TADS ad" : "No TADS ads available right now", true);
+      return;
+    }
+    if (tadsNoAds) {
+      toast("No TADS ads available right now", true);
+      return;
+    }
+
+    // The server pays the reward when TADS confirms the view: wait for it to arrive
+    let paid = false;
+    let lastD = null;
+    for (let i = 0; i < 8 && !paid; i++) {
+      await new Promise(res => setTimeout(res, 1500));
+      lastD = await api("dashboard");
+      paid = Number(lastD.user.ads_watched_total || 0) > beforeTotal || Number(lastD.user.balance || 0) > beforeBalance;
+    }
+    if (paid) {
+      const gained = (Number(lastD.user.balance || 0) - beforeBalance) || TADS_REWARD_DISPLAY;
+      toast(`+${gained} NOVA added via TADS!`);
+    } else {
+      toast("Ad finished. If you watched it fully, your reward will appear shortly.");
+    }
+  } catch (e) {
+    toast(e.message || "TADS ad currently unavailable", true);
+  } finally {
+    tadsBusy = false;
     await loadDash();
   }
 }
