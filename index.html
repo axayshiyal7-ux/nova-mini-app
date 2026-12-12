@@ -1565,30 +1565,9 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 
 /* ═══════════ POLISH LAYER (added): smoother motion, richer colour, trust UI ═══════════ */
 html { scroll-behavior: smooth; }
-@keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
-.page.active .nav-row, .page.active .quick-cell, .page.active .stat-row, .page.active .card-cell,
-.page.active .ref-friend, .page.active .earn-cta, .page.active .lvl-card, .page.active .trust-strip,
-.page.active .trust-card, .page.active .stat-pill, .page.active .ref-summary {
-  animation: riseIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-.page.active .nav-row:nth-child(1), .page.active .quick-cell:nth-child(1), .page.active .earn-cta:nth-child(1) { animation-delay: 0.04s; }
-.page.active .nav-row:nth-child(2), .page.active .quick-cell:nth-child(2), .page.active .earn-cta:nth-child(2) { animation-delay: 0.09s; }
-.page.active .nav-row:nth-child(3), .page.active .quick-cell:nth-child(3), .page.active .earn-cta:nth-child(3) { animation-delay: 0.14s; }
-.page.active .nav-row:nth-child(4) { animation-delay: 0.19s; }
-.page.active .nav-row:nth-child(5) { animation-delay: 0.24s; }
-.page.active .nav-row:nth-child(6) { animation-delay: 0.29s; }
-.page.active .nav-row:nth-child(7) { animation-delay: 0.34s; }
-.page.active .stat-row:nth-child(2) { animation-delay: 0.06s; }
-.page.active .stat-row:nth-child(3) { animation-delay: 0.12s; }
-.page.active .stat-row:nth-child(4) { animation-delay: 0.18s; }
-.page.active .ref-friend:nth-child(2) { animation-delay: 0.06s; }
-.page.active .ref-friend:nth-child(3) { animation-delay: 0.10s; }
-.page.active .ref-friend:nth-child(4) { animation-delay: 0.14s; }
-.page.active .ref-friend:nth-child(n+5) { animation-delay: 0.18s; }
-
+/* page change already fades in (pageIn); no extra per-item animation = no double motion */
 .nav-row, .quick-cell, .stat-row, .card-cell, .ref-friend { transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
 .nav-row:active, .card-cell:active { transform: scale(0.975); }
-.nav-row:hover, .quick-cell:hover { box-shadow: 0 14px 30px rgba(0, 102, 255, 0.12); }
 
 /* richer balance number */
 .orb-value {
@@ -1656,6 +1635,60 @@ html { scroll-behavior: smooth; }
 .rate-table .r em { font-style: normal; color: var(--lime); font-weight: 900; }
 .link-btn { display: block; text-align: center; margin-top: 10px; padding: 12px; border-radius: 14px; font-weight: 800; font-size: 13px; text-decoration: none; color: var(--pri); background: rgba(0, 102, 255, 0.09); border: 1px solid rgba(0, 102, 255, 0.2); }
 
+
+/* loading skeleton instead of plain spinner text */
+.empty:has(> .spinner) { position: relative; color: transparent; min-height: 74px; border-radius: 18px; overflow: hidden; background: linear-gradient(100deg, rgba(0,102,255,.06) 30%, rgba(0,102,255,.14) 50%, rgba(0,102,255,.06) 70%); background-size: 200% 100%; animation: skel 1.3s linear infinite; }
+.empty:has(> .spinner) .spinner { display: none; }
+@keyframes skel { to { background-position: -200% 0; } }
+
+/* recent activity */
+.recent { margin: 0 0 18px; }
+.recent .rh { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 8px; font-size: 13px; font-weight: 900; color: var(--ink); }
+.recent .rh a { font-size: 11.5px; font-weight: 800; color: var(--pri); cursor: pointer; }
+.recent .ra { display: flex; align-items: center; gap: 11px; padding: 10px 12px; margin-bottom: 7px; border-radius: 16px; background: var(--deep); border: 1px solid var(--line); }
+.recent .ra .ic { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; }
+.recent .ra .ic svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.recent .ra .tx { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent .ra .tx small { display: block; font-weight: 600; font-size: 10.5px; color: var(--mute); }
+.recent .ra .am { font-weight: 900; font-size: 13px; }
+.recent .none { text-align: center; padding: 14px; font-size: 12px; color: var(--mute); border-radius: 16px; background: var(--deep); border: 1px dashed var(--line); }
+
+/* theme button */
+.hud-tools { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.hud-tools .hud-action svg { fill: none; }
+
+/* DARK THEME (optional, button on Home top-right) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --void: #0a1020; --abyss: #0f1830; --deep: #121c36; --crust: #0e1730; --ridge: #17233f; --crest: #1d2c4e;
+  --ink: #eaf0ff; --mute: #a7b6d6; --faint: #8193b8;
+  --line: rgba(255,255,255,0.09); --line-soft: rgba(255,255,255,0.06); --line-hot: rgba(56,189,248,0.32);
+  --shadow-card: 0 14px 36px rgba(0,0,0,0.45);
+  --lime: #34d399; --gold: #fbbf24;
+}
+html[data-theme="dark"] body::before { background: radial-gradient(ellipse 100% 60% at 50% -15%, rgba(0,102,255,.28), transparent 60%), radial-gradient(ellipse 70% 45% at 110% 70%, rgba(0,180,255,.12), transparent 55%); }
+html[data-theme="dark"] body::after { opacity: .18; }
+html[data-theme="dark"] .dock { background: rgba(12,20,40,0.94); box-shadow: 0 -8px 30px rgba(0,0,0,.4); }
+html[data-theme="dark"] .orb { background: linear-gradient(165deg, rgba(0,102,255,.20), rgba(8,18,40,.95) 70%), #0e1730; }
+html[data-theme="dark"] .orb-value { background: linear-gradient(135deg, #5aa8ff, #38d4ff 60%, #7ef0ff); -webkit-background-clip: text; background-clip: text; }
+html[data-theme="dark"] .ref-friend, html[data-theme="dark"] .trust-strip .t, html[data-theme="dark"] .trust-card, html[data-theme="dark"] .rate-table { background: var(--deep); }
+html[data-theme="dark"] .ref-friend .tag.pending { color: #fbbf24; }
+html[data-theme="dark"] .ref-friend .tag.rewarded { color: #34d399; }
+html[data-theme="dark"] .ref-friend .tag.review { color: #7db4ff; }
+html[data-theme="dark"] .lvl-card { background: linear-gradient(135deg, rgba(0,102,255,.16), rgba(124,58,237,.14)); }
+html[data-theme="dark"] .link-btn { color: #7db4ff; }
+html[data-theme="dark"] .inp, html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: var(--crust); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .btn-sub { }
+html[data-theme="dark"] .toast { color: #fff; }
+
+/* calm the always-running decorative animations (they make low-end phones judder) */
+body::before { animation: none !important; }
+.orb::before { animation: none !important; }
+.earn-cta::after { animation: none !important; display: none; }
+.hud-pulse { animation-duration: 3s; }
+html.lite *, html.lite *::before, html.lite *::after { animation: none !important; transition-duration: 0.01s !important; }
+html.lite body::after, html.lite .hud-pulse { display: none; }
+html.lite .fx-dot, html.lite .fx-chip { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001s !important; animation-delay: 0s !important; transition-duration: 0.001s !important; }
 }
@@ -1702,8 +1735,13 @@ html { scroll-behavior: smooth; }
           <div class="hud-tag" id="userHandle"></div>
         </div>
       </div>
+      <div class="hud-tools">
+      <div class="hud-action" id="themeBtn" onclick="toggleTheme()" title="Light / Dark">
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </div>
       <div class="hud-action" onclick="haptic('light'); loadDash()" title="Sync Dashboard">
         <svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/></svg>
+      </div>
       </div>
     </div>
 
@@ -1765,6 +1803,12 @@ html { scroll-behavior: smooth; }
         <div class="qv" id="statRefs">0</div>
         <div class="ql">Referrals</div>
       </div>
+    </div>
+
+    <!-- Recent activity (added) -->
+    <div class="recent" id="recentBox">
+      <div class="rh"><span>Recent Activity</span><a onclick="go('profile')">See all</a></div>
+      <div id="recentList"></div>
     </div>
 
     <!-- Level progress (added) -->
@@ -4040,6 +4084,23 @@ if (document.readyState === "loading") {
 }
 </script>
 <script>
+/* early: lite mode for weak phones + saved theme */
+(function () {
+  try {
+    var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 3);
+    if (weak) document.documentElement.classList.add("lite");
+    var th = null; try { th = localStorage.getItem("nova_theme"); } catch (e) {}
+    if (th === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  } catch (e) {}
+})();
+function toggleTheme() {
+  try {
+    var el = document.documentElement, dark = el.getAttribute("data-theme") === "dark";
+    if (dark) el.removeAttribute("data-theme"); else el.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("nova_theme", dark ? "light" : "dark"); } catch (e) {}
+    if (typeof haptic === "function") haptic("light");
+  } catch (e) {}
+}
 /* POLISH LAYER (added): count-up balance, reward effects, level card. Safe: failures never touch the app. */
 (function () {
   try {
@@ -4056,7 +4117,7 @@ if (document.readyState === "loading") {
       document.body.appendChild(chip);
       chip.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-60px)", opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = function () { chip.remove(); };
       var colors = ["#0066ff", "#22d3ee", "#10b981", "#f59e0b", "#7c3aed", "#f43f5e"];
-      for (var i = 0; i < 22; i++) {
+      for (var i = 0; i < 14; i++) {
         var d = document.createElement("div"); d.className = "fx-dot";
         d.style.left = cx + "px"; d.style.top = cy + "px"; d.style.background = colors[i % colors.length];
         document.body.appendChild(d);
@@ -4108,10 +4169,32 @@ if (document.readyState === "loading") {
         f.style.width = pct + "%";
       } else { s.textContent = "Top level reached"; n.textContent = "MAX"; f.style.width = "100%"; }
     }
+    var lastRecent = 0;
+    function loadRecent() {
+      var now = Date.now(); if (now - lastRecent < 20000) return; lastRecent = now;
+      var box = document.getElementById("recentList"); if (!box || typeof api !== "function") return;
+      var ICON = { ad: ["#059669", "rgba(16,185,129,.14)", "<polygon points='7 4 20 12 7 20 7 4'/>"], referral: ["#d97706", "rgba(245,158,11,.16)", "<path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/>"], withdraw: ["#ef4444", "rgba(239,68,68,.12)", "<path d='M12 3v12M7 10l5 5 5-5M5 21h14'/>"], refund: ["#059669", "rgba(16,185,129,.14)", "<path d='M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5'/>"], task: ["#6366f1", "rgba(99,102,241,.14)", "<path d='M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9'/>"], mining: ["#0066ff", "rgba(0,102,255,.12)", "<path d='M13 2L4 14h7l-1 8 9-12h-7z'/>"] };
+      api("transactions_list").then(function (d) {
+        var tx = (d && d.transactions || []).slice(0, 3);
+        box.textContent = "";
+        if (!tx.length) { var n = document.createElement("div"); n.className = "none"; n.textContent = "No activity yet. Watch your first ad to start earning!"; box.appendChild(n); return; }
+        tx.forEach(function (t) {
+          var ic = ICON[String(t.type || "").toLowerCase()] || ICON.ad, neg = Number(t.amount) < 0;
+          var row = document.createElement("div"); row.className = "ra";
+          var i = document.createElement("div"); i.className = "ic"; i.style.color = ic[0]; i.style.background = ic[1];
+          i.innerHTML = "<svg viewBox='0 0 24 24'>" + ic[2] + "</svg>";
+          var tx2 = document.createElement("div"); tx2.className = "tx"; tx2.textContent = t.description || t.type || "";
+          var sm = document.createElement("small"); try { sm.textContent = new Date(t.created_at).toLocaleString(); } catch (e) {} tx2.appendChild(sm);
+          var am = document.createElement("div"); am.className = "am"; am.style.color = neg ? "#ef4444" : "#059669";
+          am.textContent = (neg ? "" : "+") + Number(t.amount).toLocaleString("en-US", { maximumFractionDigits: 0 });
+          row.appendChild(i); row.appendChild(tx2); row.appendChild(am); box.appendChild(row);
+        });
+      }).catch(function () { lastRecent = 0; });
+    }
     var earnedEl = document.getElementById("statEarned");
     if (earnedEl) {
       var writing = false;
-      watchNum("statEarned", function (to) { setLevel(to); });
+      watchNum("statEarned", function (to) { setLevel(to); loadRecent(); });
     }
   } catch (e) { /* cosmetic only */ }
 })();
