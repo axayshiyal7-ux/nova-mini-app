@@ -1312,6 +1312,20 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 .ref-friend .bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0066ff, #38bdf8); }
 .ref-friend.rewarded .bar > i { background: linear-gradient(90deg, #10b981, #34d399); }
 .ref-friend .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--mute); }
+.ref-friend .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ref-friend .av { width: 36px; height: 36px; border-radius: 12px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(135deg, #0066ff, #38bdf8); box-shadow: 0 4px 10px rgba(0, 102, 255, 0.25); }
+.ref-friend.rewarded .av { background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25); }
+.ref-friend.review .av { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+.ref-friend .nm small { display: block; font-weight: 600; font-size: 11px; color: var(--mute); }
+.ref-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.ref-summary > div { background: linear-gradient(160deg, rgba(0,102,255,0.10), rgba(56,189,248,0.10)); border: 1px solid rgba(0,102,255,0.16); border-radius: 14px; padding: 10px 6px; text-align: center; }
+.ref-summary b { display: block; font-size: 17px; color: var(--pri); }
+.ref-summary span { font-size: 10.5px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: .4px; }
+.ic-glyph.tx-ad { background: rgba(16,185,129,.14); }
+.ic-glyph.tx-ref { background: rgba(245,158,11,.16); }
+.ic-glyph.tx-wd { background: rgba(255,61,94,.12); }
+.ic-glyph.tx-task { background: rgba(99,102,241,.14); }
+.ic-glyph.tx-mine { background: rgba(0,102,255,.12); }
 .admin-tabs-nav {
   display: flex;
   gap: 8px;
@@ -1548,6 +1562,103 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   font-size: 11.5px;
   color: var(--mute);
 }
+
+/* ═══════════ POLISH LAYER (added): smoother motion, richer colour, trust UI ═══════════ */
+html { scroll-behavior: smooth; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+.page.active .nav-row, .page.active .quick-cell, .page.active .stat-row, .page.active .card-cell,
+.page.active .ref-friend, .page.active .earn-cta, .page.active .lvl-card, .page.active .trust-strip,
+.page.active .trust-card, .page.active .stat-pill, .page.active .ref-summary {
+  animation: riseIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.page.active .nav-row:nth-child(1), .page.active .quick-cell:nth-child(1), .page.active .earn-cta:nth-child(1) { animation-delay: 0.04s; }
+.page.active .nav-row:nth-child(2), .page.active .quick-cell:nth-child(2), .page.active .earn-cta:nth-child(2) { animation-delay: 0.09s; }
+.page.active .nav-row:nth-child(3), .page.active .quick-cell:nth-child(3), .page.active .earn-cta:nth-child(3) { animation-delay: 0.14s; }
+.page.active .nav-row:nth-child(4) { animation-delay: 0.19s; }
+.page.active .nav-row:nth-child(5) { animation-delay: 0.24s; }
+.page.active .nav-row:nth-child(6) { animation-delay: 0.29s; }
+.page.active .nav-row:nth-child(7) { animation-delay: 0.34s; }
+.page.active .stat-row:nth-child(2) { animation-delay: 0.06s; }
+.page.active .stat-row:nth-child(3) { animation-delay: 0.12s; }
+.page.active .stat-row:nth-child(4) { animation-delay: 0.18s; }
+.page.active .ref-friend:nth-child(2) { animation-delay: 0.06s; }
+.page.active .ref-friend:nth-child(3) { animation-delay: 0.10s; }
+.page.active .ref-friend:nth-child(4) { animation-delay: 0.14s; }
+.page.active .ref-friend:nth-child(n+5) { animation-delay: 0.18s; }
+
+.nav-row, .quick-cell, .stat-row, .card-cell, .ref-friend { transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+.nav-row:active, .card-cell:active { transform: scale(0.975); }
+.nav-row:hover, .quick-cell:hover { box-shadow: 0 14px 30px rgba(0, 102, 255, 0.12); }
+
+/* richer balance number */
+.orb-value {
+  background: linear-gradient(135deg, #0047c9 0%, #0099ff 55%, #22d3ee 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.orb-value.pop { animation: balPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes balPop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.orb { box-shadow: var(--shadow-card), 0 0 0 1px rgba(0, 102, 255, 0.04), 0 18px 50px rgba(0, 102, 255, 0.10); }
+.qv { font-variant-numeric: tabular-nums; }
+
+/* dock active indicator */
+.dock-item { position: relative; }
+.dock-item.active::after {
+  content: ''; position: absolute; top: -7px; left: 50%; width: 24px; height: 3px; margin-left: -12px;
+  border-radius: 3px; background: linear-gradient(90deg, var(--pri), var(--pri-hot));
+  animation: dockIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes dockIn { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+
+/* floating +N reward chip & confetti */
+.fx-chip {
+  position: fixed; z-index: 1000; pointer-events: none; font-weight: 900; font-size: 18px; color: #059669;
+  text-shadow: 0 2px 10px rgba(5, 150, 105, 0.35);
+}
+.fx-dot { position: fixed; z-index: 1000; pointer-events: none; width: 8px; height: 8px; border-radius: 2px; }
+
+/* level card */
+.lvl-card {
+  margin: 0 0 18px; padding: 14px 16px; border-radius: 20px;
+  background: linear-gradient(135deg, rgba(0, 102, 255, 0.08), rgba(124, 58, 237, 0.07));
+  border: 1px solid rgba(0, 102, 255, 0.16);
+}
+.lvl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lvl-name { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 15px; color: var(--ink); }
+.lvl-badge {
+  width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24); box-shadow: 0 6px 14px rgba(245, 158, 11, 0.35);
+}
+.lvl-badge svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lvl-next { font-size: 11px; font-weight: 700; color: var(--mute); text-align: right; }
+.lvl-bar { height: 8px; border-radius: 99px; background: rgba(0, 102, 255, 0.12); margin-top: 11px; overflow: hidden; }
+.lvl-bar > i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #0066ff, #22d3ee); transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* trust UI */
+.trust-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.trust-strip .t {
+  display: flex; align-items: center; gap: 9px; padding: 11px 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; color: var(--ink); line-height: 1.25;
+}
+.trust-strip .t i { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(5, 150, 105, 0.12); }
+.trust-strip .t svg, .trust-card .row svg { width: 17px; height: 17px; stroke: #059669; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.trust-strip .t small { display: block; font-weight: 600; color: var(--mute); font-size: 10.5px; margin-top: 1px; }
+.trust-card { margin-top: 14px; padding: 6px 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.88); border: 1px solid var(--line); }
+.trust-card .row { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+.trust-card .row:last-child { border-bottom: 0; }
+.trust-card .row i { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: rgba(5, 150, 105, 0.12); }
+.trust-card .row b { display: block; font-size: 13px; color: var(--ink); }
+.trust-card .row span { display: block; font-size: 11.5px; color: var(--mute); margin-top: 2px; line-height: 1.45; }
+.rate-table { margin-top: 12px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.88); }
+.rate-table .r { display: flex; justify-content: space-between; padding: 11px 14px; font-size: 12.5px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--line-soft); }
+.rate-table .r:last-child { border-bottom: 0; }
+.rate-table .r em { font-style: normal; color: var(--lime); font-weight: 900; }
+.link-btn { display: block; text-align: center; margin-top: 10px; padding: 12px; border-radius: 14px; font-weight: 800; font-size: 13px; text-decoration: none; color: var(--pri); background: rgba(0, 102, 255, 0.09); border: 1px solid rgba(0, 102, 255, 0.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001s !important; animation-delay: 0s !important; transition-duration: 0.001s !important; }
+}
 </style>
 </head>
 <body>
@@ -1654,6 +1765,26 @@ body.is-owner-admin #page-admin.active { display: block !important; }
         <div class="qv" id="statRefs">0</div>
         <div class="ql">Referrals</div>
       </div>
+    </div>
+
+    <!-- Level progress (added) -->
+    <div class="lvl-card" id="lvlCard">
+      <div class="lvl-top">
+        <div class="lvl-name">
+          <div class="lvl-badge"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>
+          <div><div id="lvlTitle">Starter</div><div style="font-size:11px;font-weight:700;color:var(--mute);" id="lvlSub">Keep earning to level up</div></div>
+        </div>
+        <div class="lvl-next" id="lvlNext">0 / 1,000</div>
+      </div>
+      <div class="lvl-bar"><i id="lvlFill"></i></div>
+    </div>
+
+    <!-- Trust strip (added) -->
+    <div class="trust-strip">
+      <div class="t"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><div>Telegram login<small>No password needed</small></div></div>
+      <div class="t"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></i><div>Fair-play shield<small>Anti-cheat active</small></div></div>
+      <div class="t"><i><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></i><div>Clear rewards<small>Shown before you tap</small></div></div>
+      <div class="t"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></i><div>TON withdrawals<small>Reviewed payouts</small></div></div>
     </div>
 
     <!-- Menu List -->
@@ -1818,6 +1949,28 @@ body.is-owner-admin #page-admin.active { display: block !important; }
       <div class="sec-sub" style="margin:0 0 6px; font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--faint);">Tap to copy</div>
       <div id="contractTxt" style="font-size:12.5px; font-weight:800; color:var(--ink); word-break:break-all; line-height:1.6;">EQD5tjWQWjP80qDTSywy_V1lz4s0tFD5AulSgrocUipP3j2x</div>
     </div>
+    <a class="link-btn" href="https://tonviewer.com/EQD5tjWQWjP80qDTSywy_V1lz4s0tFD5AulSgrocUipP3j2x" target="_blank" rel="noopener">Verify contract on TON explorer ↗</a>
+
+    <div class="sec-head" style="margin:22px 0 4px;">
+      <div class="sec-title" style="font-size:15px;">Why you can trust NOVA</div>
+    </div>
+    <div class="trust-card">
+      <div class="row"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><div><b>Your Telegram is your login</b><span>No passwords and no personal data asked. Every request is checked with Telegram's own signature.</span></div></div>
+      <div class="row"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></i><div><b>Fair for everyone</b><span>Fake accounts, bots and tampering are detected and flagged, so real users are not diluted.</span></div></div>
+      <div class="row"><i><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></i><div><b>Rewards are written down</b><span>Every ad, task and referral reward is shown in the app and logged in your Transaction History.</span></div></div>
+      <div class="row"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></i><div><b>Paid to your own TON wallet</b><span>Withdrawals go to the wallet you connect and are reviewed by the team before payout.</span></div></div>
+    </div>
+
+    <div class="sec-head" style="margin:22px 0 4px;">
+      <div class="sec-title" style="font-size:15px;">How you earn</div>
+    </div>
+    <div class="rate-table">
+      <div class="r"><span>Watch an ad</span><em>Reward on each button</em></div>
+      <div class="r"><span>Hourly mining</span><em>+250 NOVA</em></div>
+      <div class="r"><span>Complete a task</span><em>+50 NOVA &amp; up</em></div>
+      <div class="r"><span>Friend watches 10 ads</span><em>+1,000 NOVA</em></div>
+      <div class="r"><span>Minimum withdrawal</span><em>10,000 NOVA</em></div>
+    </div>
   </div>
 
   <!-- ════ 5. TASKS VIEW ════ -->
@@ -1942,7 +2095,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
         <span class="sec-ico lime"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0z"/></svg></span>
         My Profile
       </div>
-      <div class="sec-sub">Account credentials, statistics and invite list.</div>
+      <div class="sec-sub">Account credentials, statistics and history.</div>
     </div>
 
     <div id="flaggedWarning" class="flag-banner" style="display:none;">
@@ -1952,10 +2105,10 @@ body.is-owner-admin #page-admin.active { display: block !important; }
 
     <div id="profileStats"><div class="empty"><span class="spinner"></span> Loading profile...</div></div>
 
-    <div class="sec-head" style="margin:24px 0 10px;">
+    <div class="sec-head" style="margin:24px 0 10px;display:none;">
       <div class="sec-title" style="font-size:15px;">Your Referrals</div>
     </div>
-    <div id="referralsList"><div class="empty"><span class="spinner"></span> Loading referrals...</div></div>
+    <div id="referralsList" style="display:none;"></div>
 
     <div class="sec-head" style="margin:24px 0 10px;">
       <div class="sec-title" style="font-size:15px;">Transaction History</div>
@@ -3154,7 +3307,14 @@ async function loadReferralFriends() {
       return;
     }
     if (sub) sub.textContent = `${Number(d.invited || friends.length)} joined · ${Number(d.rewarded || 0)} completed`;
-    box.innerHTML = "";
+    const earned = Number(d.earned != null ? d.earned : (Number(d.rewarded || 0) * Number(d.reward || 1000)));
+    const pendingN = friends.filter(x => x.status !== "rewarded").length;
+    box.innerHTML = `
+      <div class="ref-summary">
+        <div><b>${Number(d.invited || friends.length)}</b><span>Team</span></div>
+        <div><b>${earned.toLocaleString()}</b><span>NOVA earned</span></div>
+        <div><b>${pendingN}</b><span>Pending</span></div>
+      </div>`;
     friends.forEach(f => {
       const watched = Math.min(Number(f.watched || 0), need);
       const pct = Math.max(0, Math.min(100, Math.round((watched / need) * 100)));
@@ -3167,7 +3327,10 @@ async function loadReferralFriends() {
       el.className = "ref-friend " + status;
       el.innerHTML = `
         <div class="top">
-          <div class="nm">${esc(f.name || "A friend")}</div>
+          <div class="who">
+            <div class="av">${esc(String(f.name || "F").replace(/^@/, "").trim().charAt(0).toUpperCase() || "F")}</div>
+            <div class="nm">${esc(f.name || "A friend")}${f.username && !String(f.name || "").includes(f.username) ? `<small>@${esc(f.username)}</small>` : ""}</div>
+          </div>
           <span class="tag ${status}">${tagText}</span>
         </div>
         <div class="bar"><i style="width:${pct}%"></i></div>
@@ -3242,12 +3405,23 @@ async function loadProfile() {
       if (!txs.length) {
         txList.innerHTML = emptyState("No transactions recorded yet");
       } else {
-        txList.innerHTML = txs.map(t => {
+        const txIcon = (type, neg) => {
+          const T = String(type || "").toLowerCase();
+          if (T === "ad") return ["tx-ad", '<polygon points="7 4 20 12 7 20 7 4"/>'];
+          if (T === "referral") return ["tx-ref", '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'];
+          if (T === "withdraw") return ["tx-wd", '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'];
+          if (T === "refund") return ["tx-ad", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'];
+          if (T === "task") return ["tx-task", '<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'];
+          if (T === "mining") return ["tx-mine", '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'];
+          return [neg ? "coral" : "lime", '<path d="M12 5v14M5 12h14"/>'];
+        };
+        txList.innerHTML = txs.slice(0, 7).map(t => {
           const isNeg = Number(t.amount) < 0;
           const sign = isNeg ? "" : "+";
+          const [icCls, icPath] = txIcon(t.type, isNeg);
           return `
             <div class="stat-row">
-              <div class="ic-glyph ${isNeg ? "coral" : "lime"}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+              <div class="ic-glyph ${icCls}"><svg viewBox="0 0 24 24">${icPath}</svg></div>
               <div class="info">
                 <div class="lbl">${esc(String(t.type || "").toUpperCase())} · ${new Date(t.created_at).toLocaleString()}</div>
                 <div class="val">${esc(t.description || t.type)}</div>
@@ -3864,6 +4038,83 @@ if (document.readyState === "loading") {
 } else {
   bootApp();
 }
+</script>
+<script>
+/* POLISH LAYER (added): count-up balance, reward effects, level card. Safe: failures never touch the app. */
+(function () {
+  try {
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var LEVELS = [["Starter", 0], ["Bronze", 1000], ["Silver", 10000], ["Gold", 50000], ["Platinum", 250000], ["Diamond", 1000000]];
+    var fmt = function (n) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+    function burst(fromEl, amount) {
+      if (reduce || !fromEl || !fromEl.animate) return;
+      var r = fromEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var chip = document.createElement("div");
+      chip.className = "fx-chip"; chip.textContent = "+" + Number(amount).toLocaleString("en-US", { maximumFractionDigits: 2 });
+      chip.style.left = (cx - 24) + "px"; chip.style.top = (cy - 10) + "px";
+      document.body.appendChild(chip);
+      chip.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-60px)", opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = function () { chip.remove(); };
+      var colors = ["#0066ff", "#22d3ee", "#10b981", "#f59e0b", "#7c3aed", "#f43f5e"];
+      for (var i = 0; i < 22; i++) {
+        var d = document.createElement("div"); d.className = "fx-dot";
+        d.style.left = cx + "px"; d.style.top = cy + "px"; d.style.background = colors[i % colors.length];
+        document.body.appendChild(d);
+        var a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 90;
+        d.animate([
+          { transform: "translate(0,0) rotate(0)", opacity: 1 },
+          { transform: "translate(" + Math.cos(a) * v + "px," + (Math.sin(a) * v + 50) + "px) rotate(" + (Math.random() * 540) + "deg)", opacity: 0 }
+        ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(0.2,0.7,0.3,1)" }).onfinish = (function (x) { return function () { x.remove(); }; })(d);
+      }
+    }
+
+    function watchNum(id, onDone) {
+      var el = document.getElementById(id); if (!el) return;
+      var shown = parseFloat(String(el.textContent).replace(/,/g, "")) || 0, written = null, raf = 0, loaded = false;
+      new MutationObserver(function () {
+        var txt = el.textContent; if (txt === written) return;
+        var to = parseFloat(String(txt).replace(/,/g, "")); if (isNaN(to)) return;
+        var from = shown, first = !loaded; loaded = true;
+        cancelAnimationFrame(raf);
+        if (reduce || from === to) { shown = to; written = fmt(to); el.textContent = written; onDone && onDone(to, from, first); return; }
+        var t0 = performance.now(), dur = first ? 1100 : 900;
+        (function step(t) {
+          var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+          shown = from + (to - from) * e; written = fmt(shown); el.textContent = written;
+          if (k < 1) raf = requestAnimationFrame(step); else { shown = to; written = fmt(to); el.textContent = written; }
+        })(t0);
+        onDone && onDone(to, from, first);
+      }).observe(el, { childList: true, characterData: true, subtree: true });
+    }
+
+    watchNum("balanceBig", function (to, from, first) {
+      if (!first && to > from) {
+        var b = document.getElementById("balanceBig");
+        b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+        burst(b, to - from);
+      }
+    });
+
+    function setLevel(total) {
+      var i = 0; for (var k = 0; k < LEVELS.length; k++) if (total >= LEVELS[k][1]) i = k;
+      var cur = LEVELS[i], nxt = LEVELS[i + 1];
+      var t = document.getElementById("lvlTitle"), s = document.getElementById("lvlSub"), n = document.getElementById("lvlNext"), f = document.getElementById("lvlFill");
+      if (!t) return;
+      t.textContent = cur[0];
+      if (nxt) {
+        var pct = Math.max(2, Math.min(100, ((total - cur[1]) / (nxt[1] - cur[1])) * 100));
+        s.textContent = Math.max(0, Math.ceil(nxt[1] - total)).toLocaleString("en-US") + " NOVA to " + nxt[0];
+        n.textContent = Math.floor(total).toLocaleString("en-US") + " / " + nxt[1].toLocaleString("en-US");
+        f.style.width = pct + "%";
+      } else { s.textContent = "Top level reached"; n.textContent = "MAX"; f.style.width = "100%"; }
+    }
+    var earnedEl = document.getElementById("statEarned");
+    if (earnedEl) {
+      var writing = false;
+      watchNum("statEarned", function (to) { setLevel(to); });
+    }
+  } catch (e) { /* cosmetic only */ }
+})();
 </script>
 </body>
 </html>
