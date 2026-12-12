@@ -1295,6 +1295,23 @@ body.is-owner-admin #page-admin.active { display: block !important; }
   border-color: rgba(255, 61, 94, 0.35);
   color: var(--coral);
 }
+.ref-friend {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(0, 102, 255, 0.14);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.ref-friend .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ref-friend .nm { font-weight: 700; font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ref-friend .tag { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.ref-friend .tag.pending { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.ref-friend .tag.rewarded { background: rgba(16, 185, 129, 0.16); color: #047857; }
+.ref-friend .tag.review { background: rgba(0, 102, 255, 0.12); color: var(--pri); }
+.ref-friend .bar { height: 8px; border-radius: 999px; background: rgba(0, 102, 255, 0.12); margin: 10px 0 6px; overflow: hidden; }
+.ref-friend .bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0066ff, #38bdf8); }
+.ref-friend.rewarded .bar > i { background: linear-gradient(90deg, #10b981, #34d399); }
+.ref-friend .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--mute); }
 .admin-tabs-nav {
   display: flex;
   gap: 8px;
@@ -1749,6 +1766,7 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     <div class="card-cell">
       <div class="sec-title" style="font-size:15px; color:var(--acc); margin-bottom:6px;">Referral Rule</div>
       <div class="sec-sub" style="margin-top:0; font-size:12.5px; color:var(--ink);">When your invited friend watches <b>10 ads</b>, you instantly receive <b>1,000 NOVA</b>!</div>
+      <div class="sec-sub" style="margin-top:6px; font-size:11px;">Ads from Adsgram, AdsBitvex and TADS all count.</div>
     </div>
     <div class="stat-row">
       <div class="ic-glyph gold"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
@@ -1762,6 +1780,12 @@ body.is-owner-admin #page-admin.active { display: block !important; }
     </div>
     <input class="inp" id="refLink" readonly placeholder="Loading referral link...">
     <button class="btn-sub" id="copyRefBtn">Copy Referral Link</button>
+
+    <div class="sec-head" style="margin:22px 0 8px;">
+      <div class="sec-title" style="font-size:15px;">Your Friends</div>
+      <div class="sec-sub" id="refFriendsSub">Friends who joined with your link and how many ads they still need to watch.</div>
+    </div>
+    <div id="refFriends"><div class="empty"><span class="spinner"></span> Loading friends...</div></div>
   </div>
 
   <!-- ════ 4. ABOUT NOVA VIEW ════ -->
@@ -3109,8 +3133,50 @@ async function loadReferral() {
     const u = getTgUser(getInitData());
     document.getElementById("refLink").value = d.link || `https://t.me/${BOT_USERNAME}?startapp=ref_${u?.id || ""}`;
     document.getElementById("refCount").textContent = d.count || 0;
+    loadReferralFriends();
   } catch (e) {
     toast(e.message, true);
+  }
+}
+
+// Friends who joined with my link: ads watched so far out of the 10 needed
+async function loadReferralFriends() {
+  const box = document.getElementById("refFriends");
+  const sub = document.getElementById("refFriendsSub");
+  if (!box) return;
+  try {
+    const d = await api("referral_list");
+    const need = Number(d.required || 10);
+    const friends = d.friends || [];
+    if (!friends.length) {
+      if (sub) sub.textContent = "No friends yet. Share your link to get started.";
+      box.innerHTML = emptyState("Nobody has joined with your link yet");
+      return;
+    }
+    if (sub) sub.textContent = `${Number(d.invited || friends.length)} joined · ${Number(d.rewarded || 0)} completed`;
+    box.innerHTML = "";
+    friends.forEach(f => {
+      const watched = Math.min(Number(f.watched || 0), need);
+      const pct = Math.max(0, Math.min(100, Math.round((watched / need) * 100)));
+      const status = f.status === "rewarded" ? "rewarded" : (f.status === "review" ? "review" : "pending");
+      const tagText = status === "rewarded" ? "Completed" : (status === "review" ? "Under review" : "Pending");
+      const right = status === "rewarded"
+        ? `+${Number(d.reward || 1000).toLocaleString()} NOVA earned`
+        : (status === "review" ? "Checking your reward" : `${Number(f.left || 0)} more to watch`);
+      const el = document.createElement("div");
+      el.className = "ref-friend " + status;
+      el.innerHTML = `
+        <div class="top">
+          <div class="nm">${esc(f.name || "A friend")}</div>
+          <span class="tag ${status}">${tagText}</span>
+        </div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="meta"><span>${watched} / ${need} ads watched</span><span>${esc(right)}</span></div>
+      `;
+      box.append(el);
+    });
+  } catch (e) {
+    box.innerHTML = emptyState(e.message);
   }
 }
 
