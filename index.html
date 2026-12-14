@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>NOVA · Earn</title>
-<script src="https://w.tads.me/widget.js" data-app="app_vRVrz96a8dXoJov0"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
@@ -1683,6 +1682,9 @@ html[data-theme="dark"] .toast { color: #fff; }
 
 /* calm the always-running decorative animations (they make low-end phones judder) */
 body::before { animation: none !important; }
+body::after { display: none; }
+.dock { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(255, 255, 255, 0.985); }
+html[data-theme="dark"] .dock { background: rgba(12, 20, 40, 0.985); }
 .orb::before { animation: none !important; }
 .earn-cta::after { animation: none !important; display: none; }
 .hud-pulse { animation-duration: 3s; }
@@ -2915,6 +2917,29 @@ function initTads() {
 }
 window.addEventListener("load", initTads);
 
+// TADS script is heavy (tracks scroll/clicks), so it is NOT in <head>.
+// It is loaded once, a few seconds after the app is ready (or when the user taps the TADS button).
+let tadsScriptPromise = null;
+function loadTadsScript() {
+  if (window.tads && typeof window.tads.init === "function") return Promise.resolve(true);
+  if (tadsScriptPromise) return tadsScriptPromise;
+  tadsScriptPromise = new Promise(resolve => {
+    try {
+      const sc = document.createElement("script");
+      sc.src = "https://w.tads.me/widget.js";
+      sc.async = true;
+      sc.setAttribute("data-app", "app_vRVrz96a8dXoJov0");
+      sc.onload = () => resolve(true);
+      sc.onerror = () => { tadsScriptPromise = null; resolve(false); };
+      document.head.appendChild(sc);
+    } catch (e) { tadsScriptPromise = null; resolve(false); }
+  });
+  return tadsScriptPromise;
+}
+window.addEventListener("load", () => {
+  setTimeout(() => { loadTadsScript().then(() => initTads()); }, 4000);
+});
+
 // Called from renderDash() on every dashboard refresh
 function tadsOnDash(d) {
   const u = d.user;
@@ -2979,6 +3004,7 @@ async function watchTads() {
     return;
   }
   haptic("medium");
+  if (!tadsController) await loadTadsScript();
   initTads();
   if (!tadsController) {
     toast("TADS ad not available right now", true);
@@ -3392,6 +3418,9 @@ document.getElementById("copyRefBtn").onclick = () => {
   if (val) copyText(val, "Referral link copied!");
 };
 
+// Internal details like "(widget 13804)" are not for users
+function cleanTxText(t) { return String(t == null ? "" : t).replace(/\s*\(widget\s*\d+\)/gi, "").trim(); }
+
 // Profile & Transaction History
 async function loadProfile() {
   const stats = document.getElementById("profileStats");
@@ -3468,7 +3497,7 @@ async function loadProfile() {
               <div class="ic-glyph ${icCls}"><svg viewBox="0 0 24 24">${icPath}</svg></div>
               <div class="info">
                 <div class="lbl">${esc(String(t.type || "").toUpperCase())} · ${new Date(t.created_at).toLocaleString()}</div>
-                <div class="val">${esc(t.description || t.type)}</div>
+                <div class="val">${esc(cleanTxText(t.description) || t.type)}</div>
               </div>
               <div class="rank-amt" style="color:${isNeg ? "var(--coral)" : "var(--lime)"};">${sign}${Number(t.amount).toFixed(0)}</div>
             </div>
@@ -4183,7 +4212,7 @@ function toggleTheme() {
           var row = document.createElement("div"); row.className = "ra";
           var i = document.createElement("div"); i.className = "ic"; i.style.color = ic[0]; i.style.background = ic[1];
           i.innerHTML = "<svg viewBox='0 0 24 24'>" + ic[2] + "</svg>";
-          var tx2 = document.createElement("div"); tx2.className = "tx"; tx2.textContent = t.description || t.type || "";
+          var tx2 = document.createElement("div"); tx2.className = "tx"; tx2.textContent = (typeof cleanTxText === "function" ? cleanTxText(t.description) : (t.description || "")) || t.type || "";
           var sm = document.createElement("small"); try { sm.textContent = new Date(t.created_at).toLocaleString(); } catch (e) {} tx2.appendChild(sm);
           var am = document.createElement("div"); am.className = "am"; am.style.color = neg ? "#ef4444" : "#059669";
           am.textContent = (neg ? "" : "+") + Number(t.amount).toLocaleString("en-US", { maximumFractionDigits: 0 });
